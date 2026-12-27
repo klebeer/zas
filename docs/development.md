@@ -33,13 +33,26 @@ python3 Tests/safari_smoke.py
 
 The first command exercises the parser, signatures, temporary hosts files, browser archives and WebKit compilation. The second needs a graphical Mac session and also checks rendered layouts for El Comercio and La Hora. The last command requires the installed extension. The default tests never change system DNS or hosts. CI builds ad hoc and checks archive hashes on macOS.
 
+## Reeder Classic beta
+
+The standard build omits the network extension. The optional build adds a separate control for Reeder Classic. Both signed builds use the same app identifier. Install only one at a time.
+
+```sh
+Scripts/build-reeder.sh --check
+DEVELOPMENT_TEAM=YOURTEAMID Scripts/build-reeder.sh --provision
+```
+
+The first command checks the unsigned bundle layout locally. Never install that bundle. The second allows Xcode to contact Apple for development profiles. Your team must support Network Extensions and System Extensions. With existing profiles, omit `--provision`. Copy the signed app from `.build/reeder/Build/Products/Release/` to Applications.
+
+Run `Scripts/test.sh` for policy tests. With Reeder Classic installed, run `.build/reeder-tests --installed` to check its signature. To test live filtering, leave system-wide blocking off, open a page with a known third-party ad in Reeder, enable the beta, then restart Reeder and reopen the page. Compare with a browser that has blocking disabled. An enabled configuration alone cannot confirm which connections macOS attributes to Reeder.
+
 ## Manual system mode
 
-Use only a locally reviewed and trusted build. Choose **Reglas → Exportar** and inspect the exported file before granting administrator privileges. The following example assumes the app is installed in Applications and the export is in Downloads.
+Use only a locally reviewed and trusted build. Choose **Rules → Export** and inspect the exported file before granting administrator privileges. The following example assumes the app is installed in Applications and the export is in Downloads.
 
 ```sh
 helper="/Applications/Zas.app/Contents/MacOS/AddBlockerHelper"
-sudo "$helper" --apply < "$HOME/Downloads/dominios.txt"
+sudo "$helper" --apply < "$HOME/Downloads/domains.txt"
 ```
 
 To remove only the managed section before uninstalling, run
@@ -62,7 +75,7 @@ Scripts/build.sh
 .build/sign sign "$HOME/zas-private.key" Rules/domains.txt .build/update.abl
 ```
 
-Generate the key only once. Reuse it for subsequent signatures and choose a fresh output filename. An update contains a 64-byte Ed25519 signature followed by the signed UTF-8 list. **Gestionar lista → Importar lista firmada** replaces the base of the Mac selection after validation. Review the export, then apply it. Restore the bundled list with **Volver a la lista incluida**. A signature does not establish freshness or quality. The app has no automatic update channel.
+Generate the key only once. Reuse it for subsequent signatures and choose a fresh output filename. An update contains a 64-byte Ed25519 signature followed by the signed UTF-8 list. **Manage list → Import signed list** replaces the base of the Mac selection after validation. Review the export, then apply it. Restore the bundled list with **Restore built-in list**. A signature does not establish freshness or quality. The app has no automatic update channel.
 
 ## Packaging
 

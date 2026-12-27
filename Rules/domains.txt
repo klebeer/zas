@@ -1,4 +1,4 @@
-# Publicidad
+# Advertising
 ad.doubleclick.net
 adclick.g.doubleclick.net
 ads.google.com
@@ -50,7 +50,7 @@ secure.adform.net
 ads.reddit.com
 ads-api.twitter.com
 ads.tiktok.com
-# Medición y rastreo
+# Measurement and tracking
 google-analytics.com
 www.google-analytics.com
 ssl.google-analytics.com

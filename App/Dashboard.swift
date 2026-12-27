@@ -3,6 +3,9 @@ import UniformTypeIdentifiers
 
 struct Dashboard: View {
     @ObservedObject var model: Panel
+    #if REEDER_FILTER
+    @StateObject private var reeder = ReederController()
+    #endif
     @AppStorage("blocked") private var blocked = ""
     @AppStorage("allowed") private var allowed = ""
     @Environment(\.scenePhase) var phase
@@ -13,7 +16,7 @@ struct Dashboard: View {
     }
     func selection() throws -> String {
         let names = try Rules.effective(base: model.base, added: blocked, allowed: allowed)
-        guard !names.isEmpty else { throw Problem("Lista vacía. Usa Desactivar.") }
+        guard !names.isEmpty else { throw Problem("Empty selection. Use Disable to remove all rules.") }
         let list = names.sorted().joined(separator: "\n")
         _ = try Rules.parse(list)
         return list
@@ -33,13 +36,18 @@ struct Dashboard: View {
                 .resizable().frame(width: 74, height: 74).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text("¡Zas!").font(.system(size: 28, weight: .bold, design: .rounded))
-                Label("Filtros locales · Sin telemetría", systemImage: "lock.fill")
+                Label("Local filters · No telemetry", systemImage: "lock.fill")
                     .font(.callout).foregroundStyle(.white.opacity(0.85))
             }
             Spacer()
-            Button { model.refresh() } label: {
+            Button {
+                model.refresh()
+                #if REEDER_FILTER
+                reeder.refresh()
+                #endif
+            } label: {
                 Image(systemName: "arrow.clockwise").font(.title3).frame(width: 30, height: 30)
-            }.buttonStyle(.plain).help("Actualizar estado").accessibilityLabel("Actualizar estado")
+            }.buttonStyle(.plain).help("Refresh").accessibilityLabel("Refresh")
         }
         .foregroundStyle(.white).padding(.horizontal, 22).padding(.vertical, 14)
         .background(LinearGradient(colors: [Color(red: 0.13, green: 0.05, blue: 0.34),
@@ -67,34 +75,53 @@ struct Dashboard: View {
     private var overview: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("Protección").font(.title2.bold())
+                Text("Protection").font(.title2.bold())
                 Spacer()
-                if model.signed {
-                    Button("Activar todo") { perform { try model.activateAll(selection()) } }
-                        .buttonStyle(.borderedProminent).controlSize(.large)
-                }
+                Button("Set up browsers") { model.prepareBrowsers() }
+                    .buttonStyle(.borderedProminent)
             }
             VStack(spacing: 0) {
-                row("desktopcomputer", "Mac y Reeder", model.status, enabled: model.active) {
+                #if REEDER_FILTER
+                row("newspaper", "Reeder Classic · Beta", reeder.status, enabled: reeder.configured) {
+                    if reeder.busy { ProgressView().controlSize(.small) }
+                    Button(reeder.configured ? "Disable" : "Enable…") {
+                        if reeder.configured { reeder.disable() } else { reeder.confirm = true }
+                    }.disabled(reeder.busy)
+                }
+                .onAppear {
+                    reeder.refresh()
+                }
+                .alert("Enable the Reeder network filter?", isPresented: $reeder.confirm) {
+                    Button("Continue") { reeder.enable() }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("macOS installs a system extension. Only known ad and tracker hosts attributed to Reeder Classic are blocked. No hosts edits, DNS changes or page inspection.")
+                }
+                .alert("Reeder filter", isPresented: Binding(get: { reeder.error != nil }, set: { if !$0 { reeder.error = nil } })) {
+                    Button("OK") { reeder.error = nil }
+                } message: { Text(reeder.error ?? "") }
+                Divider().padding(.leading, 64)
+                #endif
+                row("desktopcomputer", "System-wide", model.status, enabled: model.active) {
                     if model.signed {
-                        Button(model.active ? "Desactivar" : "Activar") {
+                        Button(model.active ? "Disable" : "Enable") {
                             perform { try model.change(model.active ? "" : selection()) }
                         }
                     } else {
-                        Button("Modo manual…") { model.showManual = true }
+                        Button("Manual setup…") { model.showManual = true }
                     }
                 }
                 Divider().padding(.leading, 64)
-                row("safari", "Safari", model.safari == "Activo" ? "Activo · Reglas cargadas" : model.safari,
-                    enabled: model.safari == "Activo") {
-                    Button(model.safari == "Inactivo" ? "Activar…" : "Ajustes…") { model.openSafari() }
+                row("safari", "Safari", model.safari == "On" ? "On · Rules loaded" : model.safari,
+                    enabled: model.safari == "On") {
+                    Button(model.safari == "Off" ? "Enable…" : "Settings…") { model.openSafari() }
                 }
                 Divider().padding(.leading, 64)
-                row("globe", "Chrome", "La extensión se gestiona en Chrome.") {
-                    Button("Configurar…") { model.openChrome() }
+                row("globe", "Chrome", "Manage the extension in Chrome.") {
+                    Button("Set up…") { model.openChrome() }
                 }
             }.background(.background, in: RoundedRectangle(cornerRadius: 14))
-            Label("El filtro del Mac modifica hosts para todos los usuarios. Safari y Chrome usan sus propias reglas y requieren tu confirmación.", systemImage: "info.circle")
+            Label("System-wide filtering changes hosts for all users. Safari and Chrome have separate rules and require your approval.", systemImage: "info.circle")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -111,7 +138,7 @@ struct Dashboard: View {
     private func export() throws {
         let data = try selection()
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = "dominios.txt"
+        panel.nameFieldStringValue = "domains.txt"
         if panel.runModal() == .OK, let url = panel.url {
             try data.write(to: url, atomically: true, encoding: .utf8)
         }
@@ -120,35 +147,35 @@ struct Dashboard: View {
     private var rules: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Reglas del Mac").font(.title2.bold())
+                Text("System rules").font(.title2.bold())
                 Spacer()
-                Text("Lista · " + model.source).foregroundStyle(.secondary)
+                Text("List · " + model.source).foregroundStyle(.secondary)
             }
             HStack(spacing: 16) {
-                editor("Bloquear además", $blocked)
-                editor("Permitir siempre", $allowed)
+                editor("Also block", $blocked)
+                editor("Always allow", $allowed)
             }
-            Text("Un dominio exacto por línea. Los permitidos tienen prioridad. El borrador se guarda automáticamente.")
+            Text("One exact hostname per line. Allowed names take priority. Drafts are saved automatically.")
                 .foregroundStyle(.secondary).font(.callout)
             HStack {
-                Menu("Gestionar lista") {
-                    Button("Importar lista firmada…") { perform { try model.importList() } }
-                    Button("Volver a la lista incluida") {
+                Menu("Manage list") {
+                    Button("Import signed list…") { perform { try model.importList() } }
+                    Button("Restore built-in list") {
                         perform {
                             try FileManager.default.removeItem(at: model.saved)
                             model.load()
-                            model.notice = "Lista incluida seleccionada. Aplica o exporta la lista."
+                            model.notice = "Built-in list selected. Apply or export your selection."
                         }
-                    }.disabled(model.source == "Incluida")
+                    }.disabled(model.source == "Built-in")
                 }.fixedSize()
-                Button("Exportar…") { perform { try export() } }
+                Button("Export…") { perform { try export() } }
                 Spacer()
                 if model.signed {
-                    Button(model.active ? "Aplicar cambios" : "Activar en el Mac") {
+                    Button(model.active ? "Apply changes" : "Enable system-wide") {
                         perform { try model.change(selection()) }
                     }.buttonStyle(.borderedProminent)
                 } else {
-                    Button("Modo manual…") { model.showManual = true }
+                    Button("Manual setup…") { model.showManual = true }
                 }
             }
         }
@@ -156,16 +183,16 @@ struct Dashboard: View {
 
     private var privacy: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Privacidad y permisos").font(.title2.bold())
+            Text("Privacy and permissions").font(.title2.bold())
             VStack(spacing: 0) {
-                row("lock.shield", "Sin historial de navegación", "Las listas y excepciones se guardan en el Mac. Los dominios añadidos a hosts son visibles para otros usuarios.") { }
+                row("lock.shield", "No browsing history", "Lists and exceptions stay on your Mac. Other users can see domains added to hosts.") { }
                 Divider()
-                row("network", "Tu DNS se conserva", "No instalamos un proxy ni certificados. Las consultas permitidas siguen la configuración de red del sistema.") { }
+                row("network", "Keep your DNS provider", "No proxy or root certificate is installed. Allowed requests use your existing network settings.") { }
                 Divider()
-                row("person.badge.key", "Servicio del sistema", "Quitar el servicio retira las reglas globales. Las extensiones se administran en cada navegador.") { }
+                row("person.badge.key", "System service", "Removing the service clears system rules. Manage browser extensions in each browser.") { }
             }.background(.background, in: RoundedRectangle(cornerRadius: 14))
             if model.signed {
-                Button("Retirar reglas y servicio…", role: .destructive) { model.confirmRemoval = true }
+                Button("Remove rules and service…", role: .destructive) { model.confirmRemoval = true }
             }
         }
     }
@@ -174,10 +201,10 @@ struct Dashboard: View {
         VStack(spacing: 0) {
             header
             VStack(spacing: 20) {
-                Picker("Sección", selection: $model.page) {
-                    Text("Resumen").tag(0)
-                    Text("Reglas").tag(1)
-                    Text("Privacidad").tag(2)
+                Picker("Section", selection: $model.page) {
+                    Text("Overview").tag(0)
+                    Text("Rules").tag(1)
+                    Text("Privacy").tag(2)
                 }.pickerStyle(.segmented).labelsHidden()
                 Group {
                     switch model.page {
@@ -190,34 +217,34 @@ struct Dashboard: View {
             Divider()
             HStack(spacing: 10) {
                 if locked { ProgressView().controlSize(.small) }
-                Text(model.pending.isEmpty ? (model.notice.isEmpty ? "Los cambios del Mac se aplican a todos los usuarios." : model.notice) : model.pending)
+                Text(model.pending.isEmpty ? (model.notice.isEmpty ? "System rules affect all users on this Mac." : model.notice) : model.pending)
                     .font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 if !model.pending.isEmpty {
-                    Button("Cancelar") { model.cancelSetup() }.disabled(model.busy)
+                    Button("Cancel") { model.cancelSetup() }.disabled(model.busy)
                 } else {
                     Text("v" + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }.frame(minHeight: 30).padding(.horizontal, 24).padding(.vertical, 8)
         }.frame(width: 584)
-            .alert("¿Retirar la protección del Mac?", isPresented: $model.confirmRemoval) {
-                Button("Retirar", role: .destructive) { perform { try model.change("", uninstall: true) } }
-                Button("Cancelar", role: .cancel) {}
+            .alert("Remove system-wide protection?", isPresented: $model.confirmRemoval) {
+                Button("Remove", role: .destructive) { perform { try model.change("", uninstall: true) } }
+                Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Se quitarán las reglas globales y el servicio. Safari y Chrome conservarán sus extensiones.")
+                Text("This removes the system rules and service. Safari and Chrome extensions will stay installed.")
             }
             .sheet(isPresented: $model.showManual) {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("Activación manual").font(.title2.bold())
-                    Text("Esta compilación local no tiene firma de equipo. Exporta la lista a Descargas como dominios.txt. Verifica el contenido antes de autorizar cambios en Terminal.")
+                    Text("Manual setup").font(.title2.bold())
+                    Text("This build has no signing team. Export the list to Downloads as domains.txt and review it before authorizing changes in Terminal.")
                     let tool = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/AddBlockerHelper").path
                     let escaped = "'" + tool.replacingOccurrences(of: "'", with: "'\\''") + "'"
-                    Text("Aplicar al Mac").bold()
-                    Text("sudo " + escaped + " --apply < ~/Downloads/dominios.txt").font(.body.monospaced()).textSelection(.enabled)
-                    Text("Retirar las reglas").bold()
+                    Text("Apply system-wide").bold()
+                    Text("sudo " + escaped + " --apply < ~/Downloads/domains.txt").font(.body.monospaced()).textSelection(.enabled)
+                    Text("Remove rules").bold()
                     Text("sudo " + escaped + " --remove").font(.body.monospaced()).textSelection(.enabled)
-                    Button("Cerrar") { model.showManual = false }.keyboardShortcut(.defaultAction)
+                    Button("Close") { model.showManual = false }.keyboardShortcut(.defaultAction)
                 }.padding(24).frame(width: 550)
             }
             .onChange(of: phase) { _, value in if value == .active { model.refresh() } }

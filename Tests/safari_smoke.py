@@ -8,13 +8,13 @@ class Probe(BaseHTTPRequestHandler):
         pass
     def do_GET(self):
         if self.path == token:
-            body = b"""<!doctype html><meta charset=utf-8><title>Prueba local de Zas</title>
-            <h1>Prueba local de Safari</h1><div class="ad-banner">Anuncio de prueba</div>
-            <p id="status">Comprobando...</p><script>
+            body = b"""<!doctype html><meta charset=utf-8><title>Local Zas test</title>
+            <h1>Local Safari test</h1><div class="ad-banner">Test ad</div>
+            <p id="status">Checking...</p><script>
             setTimeout(() => {
               const hidden = document.querySelector('.ad-banner').offsetHeight === 0;
               const ok = hidden && document.querySelector('h1').offsetHeight > 0;
-              document.getElementById('status').textContent = ok ? 'Filtro aplicado' : 'Filtro no aplicado';
+              document.getElementById('status').textContent = ok ? 'Filter applied' : 'Filter not applied';
               fetch(location.pathname + (ok ? '/ok' : '/visible'));
             }, 1000);</script>"""
             self.send_response(200)
@@ -36,5 +36,5 @@ with HTTPServer(('127.0.0.1',0), Probe) as server:
     end = time.monotonic()+20
     while server.result is None and time.monotonic()<end:
         server.handle_request()
-    print("Safari local:", {None:"sin respuesta", True:"filtro aplicado", False:"anuncio visible"}[server.result])
+    print("Safari local:", {None:"no response", True:"filter applied", False:"ad visible"}[server.result])
     raise SystemExit(0 if server.result else 1)

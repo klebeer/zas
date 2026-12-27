@@ -35,4 +35,4 @@ assert safari[-2]["trigger"]["if-domain"] == ["*elcomercio.com"]
 assert {"ned-ad", ".layout-rev", ".layout-ad"} <= set(safari[-2]["action"]["selector"].split(", "))
 assert safari[-1]["trigger"]["if-domain"] == ["*lahora.com.ec"]
 assert safari[-1]["action"]["selector"] == ".banner-context, .bannersaas"
-print("OK · Chrome, Firefox y Safari")
+print("OK · Chrome, Firefox and Safari")

@@ -40,8 +40,8 @@ write(out / "blockerList.json", safari)
 for browser in ["chrome","firefox"]:
     folder = out / browser
     folder.mkdir(exist_ok=True)
-    manifest = dict(manifest_version=3, name="¡Zas!", version="0.2.0",
-                    description="Bloqueo local de anuncios y rastreadores. Sin telemetría.",
+    manifest = dict(manifest_version=3, name="¡Zas!", version="0.3.0",
+                    description="Block ads and trackers locally. No telemetry.",
                     permissions=["declarativeNetRequest"],
                     declarative_net_request={"rule_resources":[{"id":"local","enabled":True,"path":"rules.json"}]},
                     content_scripts=[{"matches":["https://*/*","http://*/*"], "css":["hide.css"],
@@ -67,4 +67,4 @@ for browser in ["chrome","firefox"]:
     with zipfile.ZipFile(out / (browser+".zip"),"w") as archive:
         for file in ["manifest.json", "rules.json", "hide.css", *[s+".css" for s in sites.values()], *manifest["icons"].values()]:
             archive.writestr(zipfile.ZipInfo(file), (folder / file).read_bytes())
-print(f"{len(names)} dominios, {len(selectors)} selectores globales, {len(sites)} sitios, tres navegadores")
+print(f"{len(names)} domains, {len(selectors)} global selectors, {len(sites)} sites, three browsers")

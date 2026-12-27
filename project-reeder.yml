@@ -1,0 +1,59 @@
+include:
+  - project.yml
+name: ZasReeder
+settings:
+  base:
+    ZAS_BUNDLE_ID: ${REEDER_HOST_ID}
+targets:
+  Zas:
+    settings:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) REEDER_FILTER"
+    info:
+      path: .build/ReederHost.plist
+      properties:
+        NSSystemExtensionUsageDescription: "Block known ad and tracker connections attributed to Reeder Classic on this Mac."
+    entitlements:
+      path: .build/ReederApp.entitlements
+      properties:
+        com.apple.developer.system-extension.install: true
+        com.apple.developer.networking.networkextension:
+          - content-filter-provider
+    dependencies:
+      - target: ReederFilter
+        embed: true
+        link: false
+        copy:
+          destination: wrapper
+          subpath: Contents/Library/SystemExtensions
+  ReederFilter:
+    type: system-extension
+    productName: ${REEDER_HOST_ID}.reeder
+    platform: macOS
+    sources:
+      - ReederFilter
+      - Core/Rules.swift
+      - path: Rules/domains.txt
+        buildPhase: resources
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(ZAS_BUNDLE_ID).reeder
+      PRODUCT_NAME: ${REEDER_HOST_ID}.reeder
+      PRODUCT_MODULE_NAME: ReederFilter
+      SKIP_INSTALL: YES
+      ENABLE_APP_SANDBOX: YES
+    info:
+      path: .build/ReederFilter.plist
+      properties:
+        CFBundleDisplayName: "¡Zas! for Reeder"
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        NSSystemExtensionUsageDescription: "Filter known advertising hosts for Reeder Classic without reading page content."
+        NetworkExtension:
+          NEMachServiceName: $(TeamIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)
+          NEProviderClasses:
+            com.apple.networkextension.filter-data: $(PRODUCT_MODULE_NAME).FilterDataProvider
+    entitlements:
+      path: .build/ReederFilter.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.developer.networking.networkextension:
+          - content-filter-provider

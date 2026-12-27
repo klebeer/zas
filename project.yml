@@ -8,8 +8,8 @@ settings:
     SWIFT_VERSION: "5.0"
     ENABLE_HARDENED_RUNTIME: YES
     CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
-    MARKETING_VERSION: "0.2.0"
-    CURRENT_PROJECT_VERSION: 6
+    MARKETING_VERSION: "0.3.0"
+    CURRENT_PROJECT_VERSION: 7
     GENERATE_INFOPLIST_FILE: YES
 targets:
   AddBlockerHelper:
@@ -44,7 +44,7 @@ targets:
       path: .build/Safari.plist
       properties:
         CFBundleIconFile: Zas.icns
-        CFBundleDisplayName: "¡Zas! para Safari"
+        CFBundleDisplayName: "¡Zas! for Safari"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         NSExtension:

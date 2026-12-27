@@ -7,7 +7,7 @@ let store = WKContentRuleListStore(url: path)!
 store.compileContentRuleList(forIdentifier: "local", encodedContentRuleList: rules) { result, error in
     try? FileManager.default.removeItem(at: path)
     if let error { print(error.localizedDescription); exit(1) }
-    print("WebKit · reglas compiladas")
+    print("WebKit · rules compiled")
     exit(result == nil ? 1 : 0)
 }
 DispatchQueue.main.asyncAfter(deadline: .now() + 15) { exit(2) }

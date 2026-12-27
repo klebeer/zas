@@ -14,4 +14,4 @@ Include the public hostname, browser, app version and what remained visible or d
 - Do not commit signing files, personal filters, browser data, generated Xcode projects or development binaries.
 - Confirm redistribution rights and attribution for any new assets or lists. Do not paste third-party blocklists into the repository.
 
-Keep changes focused and document user-visible behavior in English. The current macOS interface uses Spanish labels.
+Keep changes focused and document user-visible behavior in English. Use English for interface labels, diagnostics and tests.

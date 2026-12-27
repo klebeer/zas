@@ -12,3 +12,5 @@ if [[ "${TEST_RENDERING:-0}" == 1 ]]; then
   swiftc -module-cache-path .build/cache Tests/Rendering.swift -o .build/render
   .build/render
 fi
+swiftc -module-cache-path .build/cache -parse-as-library Core/Rules.swift ReederFilter/Policy.swift Tests/Reeder.swift -o .build/reeder-tests
+.build/reeder-tests

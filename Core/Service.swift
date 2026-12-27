@@ -16,7 +16,7 @@ enum Service {
               SecCodeCopySigningInformation(signed, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess,
               let team = (info as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String,
               team.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil else {
-            throw Problem("Se requiere firma de equipo Apple. Usa Exportar y el modo manual del README.")
+            throw Problem("Apple team signing is required. Use Export and follow the manual setup instructions.")
         }
         return "anchor apple generic and identifier \"\(identifier)\" and certificate leaf[subject.OU] = \"\(team)\""
     }

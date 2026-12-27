@@ -17,15 +17,15 @@ enum Rules {
               parts.allSatisfy({ part in
                   (1...63).contains(part.utf8.count) && part.first != "-" && part.last != "-" &&
                   part.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || $0 == 45 }
-              }) else { throw Problem("Dominio inválido. Usa un nombre DNS ASCII exacto por línea.") }
+              }) else { throw Problem("Invalid hostname. Enter one exact ASCII DNS name per line.") }
         return s
     }
 
     static func parse(_ text: String) throws -> Set<String> {
-        guard text.utf8.count <= maxSize else { throw Problem("Lista demasiado grande.") }
+        guard text.utf8.count <= maxSize else { throw Problem("List too large.") }
         let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
         let names = try Set(lines.filter { !$0.isEmpty && !$0.hasPrefix("#") }.map(domain))
-        guard names.count <= 50000 else { throw Problem("Máximo 50 000 nombres.") }
+        guard names.count <= 50000 else { throw Problem("Limit of 50,000 names.") }
         return names
     }
 
@@ -38,7 +38,7 @@ enum Rules {
               try Curve25519.Signing.PublicKey(rawRepresentation: key)
                 .isValidSignature(data.prefix(64), for: data.dropFirst(64)),
               let text = String(data: data.dropFirst(64), encoding: .utf8),
-              try !parse(text).isEmpty else { throw Problem("Firma o lista inválida.") }
+              try !parse(text).isEmpty else { throw Problem("Invalid signature or list.") }
         return text
     }
 }
@@ -55,7 +55,7 @@ enum Hosts {
         let halves = text.components(separatedBy: start)
         let tails = text.components(separatedBy: "# <<< AddBlocker")
         if halves.count == 1 && tails.count == 1 { return (text, "") }
-        let error = Problem("Sección de ¡Zas! editada o incompleta. Revisa hosts manualmente.")
+        let error = Problem("The ¡Zas! section is incomplete or changed. Inspect hosts manually.")
         guard halves.count == 2, tails.count == 2, let cut = halves[1].firstIndex(of: "\n") else { throw error }
         let fields = halves[1][..<cut].split(separator: " ")
         let pieces = halves[1][halves[1].index(after: cut)...].components(separatedBy: end)
@@ -72,13 +72,13 @@ enum Hosts {
     static func render(_ input: String, names: Set<String>) throws -> String {
         let original = try split(input).original
         if names.isEmpty { return original }
-        guard names.count <= 50000 else { throw Problem("Demasiadas reglas.") }
+        guard names.count <= 50000 else { throw Problem("Too many rules.") }
         let other = Set(original.split(whereSeparator: \.isNewline).flatMap { line in
             line.prefix { $0 != "#" }.split(whereSeparator: \.isWhitespace).dropFirst().map { $0.lowercased() }
         })
-        guard other.isDisjoint(with: names) else { throw Problem("Hay dominios ya definidos fuera de ¡Zas!. Añádelos a Permitidos.") }
+        guard other.isDisjoint(with: names) else { throw Problem("Some names already exist outside the managed section. Add them to Always allow.") }
         let body = try names.sorted().map { name -> String in
-            guard try Rules.domain(name) == name else { throw Problem("Nombre inválido.") }
+            guard try Rules.domain(name) == name else { throw Problem("Invalid name.") }
             return "0.0.0.0 \(name)\n:: \(name)\n"
         }.joined()
         let pad = !original.isEmpty && !original.hasSuffix("\n")

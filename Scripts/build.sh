@@ -15,7 +15,7 @@ if [ -z "${DEVELOPMENT_TEAM:-}" ]; then
   bundle_id=org.addblocker.adhoc
   set -- CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=""
 else
-  [[ "$DEVELOPMENT_TEAM" =~ ^[A-Z0-9]{10}$ ]] || { echo "Team ID inválido" >&2; exit 1; }
+  [[ "$DEVELOPMENT_TEAM" =~ ^[A-Z0-9]{10}$ ]] || { echo "Invalid team ID" >&2; exit 1; }
   bundle_id=org.addblocker.local
   set -- DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Development"
 fi

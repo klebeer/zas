@@ -30,9 +30,9 @@ do {
         var data = Data()
         while let chunk = try FileHandle.standardInput.read(upToCount: 65536), !chunk.isEmpty {
             data.append(chunk)
-            guard data.count <= Rules.maxSize else { throw Problem("Lista demasiado grande.") }
+            guard data.count <= Rules.maxSize else { throw Problem("List too large.") }
         }
-        guard let list = String(data: data, encoding: .utf8), !list.isEmpty else { throw Problem("Lista inválida.") }
+        guard let list = String(data: data, encoding: .utf8), !list.isEmpty else { throw Problem("Invalid list.") }
         try Store.apply(list)
     case []:
         let daemon = Daemon()
@@ -41,7 +41,7 @@ do {
         listener.delegate = daemon
         listener.resume()
         dispatchMain()
-    default: throw Problem("Usa --apply < dominios.txt o --remove.")
+    default: throw Problem("Use --apply < domains.txt or --remove.")
     }
 } catch {
     FileHandle.standardError.write(Data((error.localizedDescription + "\n").utf8))

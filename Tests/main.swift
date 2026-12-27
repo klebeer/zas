@@ -5,7 +5,7 @@ func check(_ value: Bool, _ message: String = #function) {
     if !value { fatalError(message) }
 }
 func rejects<T>(_ action: () throws -> T) {
-    do { _ = try action(); fatalError("Aceptó entrada inválida") } catch {}
+    do { _ = try action(); fatalError("Accepted invalid input") } catch {}
 }
 
 let base = try String(contentsOfFile: "Rules/domains.txt", encoding: .utf8)
@@ -59,4 +59,4 @@ let start = Date()
 let large = Set((0..<50000).map { "ads\($0).example" })
 let text = try Hosts.render("", names: large)
 check(try Hosts.render(text, names: []).isEmpty)
-print("OK · reglas, firmas, hosts temporal y recuperación. 50 000 dominios en", -start.timeIntervalSinceNow, "s")
+print("OK · rules, signatures, temporary hosts and recovery. 50,000 domains in", -start.timeIntervalSinceNow, "s")

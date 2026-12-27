@@ -13,3 +13,4 @@ jobs:
       - run: Scripts/test.sh
       - run: Scripts/build.sh
       - run: cd dist && shasum -a 256 -c SHA256SUMS
+      - run: Scripts/build-reeder.sh --check

@@ -5,15 +5,15 @@ let fixture = """
 <style>.layout-rev,.layout-ad,ned-ad{display:flex;min-height:120px}
 body > .layout-rev.layout-rev--leaderboard:not(.layout-rev--ensured){position:sticky;top:0}
 ned-ad[ad-name="ad-slot-top-viewport"]{min-height:130px !important;display:flex}</style>
-<div class="layout-rev layout-rev--leaderboard"><ned-ad ad-name="ad-slot-top-viewport">Banner superior</ned-ad></div>
+<div class="layout-rev layout-rev--leaderboard"><ned-ad ad-name="ad-slot-top-viewport">Top banner</ned-ad></div>
 <header>News</header>
-<div class="banner-container banner-context"><div class="bannersaas" style="min-height:250px">Publicidad</div></div>
-<section><p>First</p><div class="banner-context"><div class="bannersaas">Publicidad</div></div><p>Next</p></section>
-<section><div class="sidebar banner-context"><div class="bannersaas">Publicidad</div></div><aside>Más leídas</aside></section>
+<div class="banner-container banner-context"><div class="bannersaas" style="min-height:250px">Advertising</div></div>
+<section><p>First</p><div class="banner-context"><div class="bannersaas">Advertising</div></div><p>Next</p></section>
+<section><div class="sidebar banner-context"><div class="bannersaas">Advertising</div></div><aside>Most read</aside></section>
 <div class="layout-rev layout-rev--skyscraper"><ned-ad></ned-ad></div>
 <div class="layout-ad layout-ad--leaderboard"></div>
 <ned-ad ad-name="ad-slot-fixed-bottom"></ned-ad>
-<section><h2>Pulso del día</h2><article>Noticia</article></section>
+<section><h2>Today</h2><article>News</article></section>
 """
 final class Check: NSObject, WKNavigationDelegate {
     let view: WKWebView
@@ -37,7 +37,7 @@ final class Check: NSObject, WKNavigationDelegate {
         """) { value, error in
             let (host, count) = self.cases.removeFirst()
             guard value as? Int == count else {
-                print(host, "esperaba", count, "obtuve", value ?? "nil", error as Any); exit(1)
+                print(host, "expected", count, "received", value ?? "nil", error as Any); exit(1)
             }
             self.next()
         }
