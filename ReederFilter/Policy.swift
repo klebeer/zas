@@ -3,11 +3,25 @@ import Security
 
 struct ReederPolicy {
     let domains: Set<String>
+    let community: Set<String>
+
+    init(domains: Set<String>, community: Set<String> = []) {
+        self.domains = domains
+        self.community = community
+    }
 
     private func listed(_ hostname: String) -> Bool {
         guard !hostname.isEmpty, hostname.utf8.count <= 254 else { return false }
         let name = hostname.hasSuffix(".") ? String(hostname.dropLast()) : hostname
-        return domains.contains(name.lowercased())
+        let lower = name.lowercased()
+        if domains.contains(lower) { return true }
+        guard !community.isEmpty, !lower.contains(".."), !lower.hasPrefix(".") else { return false }
+        var suffix = lower[...]
+        while let dot = suffix.firstIndex(of: ".") {
+            if community.contains(String(suffix)) { return true }
+            suffix = suffix[suffix.index(after: dot)...]
+        }
+        return false
     }
 
     func blocks(outbound: Bool, hostname: String?, webKitHost: (() -> String?)? = nil,

@@ -1,0 +1,45 @@
+name: Review EasyList updates
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: easylist-update
+jobs:
+  propose:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh and test the snapshot
+        run: |
+          python3 Scripts/easylist.py --update
+          if ! git diff --quiet -- Rules/easylist.txt; then
+            Scripts/test.sh
+            echo "changed=true" >> "$GITHUB_ENV"
+          fi
+      - name: Propose changes without merging
+        if: env.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch=automation/easylist
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Rules/easylist.txt
+          git commit -m 'Refresh the EasyList ad server snapshot'
+          previous=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+          if [[ -n "$previous" ]]; then
+            git fetch origin "$branch"
+            test "$(git log -1 --format=%ae FETCH_HEAD)" = '41898282+github-actions[bot]@users.noreply.github.com'
+          fi
+          git push --force-with-lease="refs/heads/$branch:$previous" origin "HEAD:refs/heads/$branch"
+          echo "Review https://github.com/$GITHUB_REPOSITORY/compare/main...$branch" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -z "$(gh pr list --head "$branch" --base main --json number --jq '.[0].number // empty')" ]]; then
+            gh pr create --head "$branch" --base main --title 'Refresh EasyList ad servers' \
+              --body 'Review the source revision, additions and removals before merging. No release is published automatically.' \
+              || echo "::warning::Open the review link in the job summary if Actions cannot create pull requests."
+          fi

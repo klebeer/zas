@@ -6,7 +6,10 @@ final class FilterDataProvider: NEFilterDataProvider {
         guard let url = Bundle.main.url(forResource: "domains", withExtension: "txt"),
               let source = try? String(contentsOf: url, encoding: .utf8),
               let domains = try? Rules.parse(source) else { return ReederPolicy(domains: []) }
-        return ReederPolicy(domains: domains)
+        guard let file = Bundle.main.url(forResource: "easylist", withExtension: "txt"),
+              let data = try? String(contentsOf: file, encoding: .utf8) else { return ReederPolicy(domains: []) }
+        let names = data.split(whereSeparator: \.isNewline).filter { !$0.hasPrefix("#") }
+        return ReederPolicy(domains: domains, community: Set(names.map(String.init)))
     }()
 
     override func startFilter(completionHandler: @escaping (Error?) -> Void) {

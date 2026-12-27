@@ -5,6 +5,10 @@ import Security
     static func main() throws {
         let list = try String(contentsOfFile: "Rules/domains.txt", encoding: .utf8)
         let policy = ReederPolicy(domains: try Rules.parse(list))
+        let extended = ReederPolicy(domains: [], community: ["ads.example"])
+        precondition(extended.blocks(outbound: true, hostname: "a.ads.example") { true })
+        precondition(!extended.blocks(outbound: true, hostname: "badads.example") { true })
+        precondition(!extended.blocks(outbound: true, hostname: "ads.example") { false })
         let target = "securepubads.g.doubleclick.net"
         precondition(policy.blocks(outbound: true, hostname: target) { true })
         precondition(policy.blocks(outbound: true, hostname: target.uppercased() + ".") { true })

@@ -32,6 +32,8 @@ targets:
     sources:
       - ReederFilter
       - Core/Rules.swift
+      - path: Rules/easylist.txt
+        buildPhase: resources
       - path: Rules/domains.txt
         buildPhase: resources
     settings:

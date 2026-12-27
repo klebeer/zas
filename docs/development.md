@@ -35,6 +35,14 @@ python3 Tests/safari_smoke.py
 
 The first command exercises the parser, signatures, temporary hosts files, browser archives and WebKit compilation. The second needs a graphical Mac session and also checks rendered layouts for El Comercio and La Hora. The last command requires the installed extension. The default tests never change system DNS or hosts. CI builds ad hoc and checks archive hashes on macOS.
 
+## Community filter updates
+
+Run `python3 Scripts/easylist.py --update` to select the last commit changing the EasyList ad-server file, fetch it by commit and record the original SHA-256. Run `python3 Scripts/easylist.py` to validate the checked-in snapshot offline. The updater accepts plain `||domain^` lines only. It discards options, exceptions, patterns, scripts and cosmetic syntax. This subset cannot reproduce all EasyList exceptions. Review additions for false positives, particularly shared domains and public suffixes. The browser compiler restricts the community subset to third-party resources. Reeder cannot determine page context, so it checks the hostname and signed app identity.
+
+The Monday workflow also supports manual dispatch. It runs tests before updating the dedicated `automation/easylist` branch. Leave this branch to the bot. If GitHub disables automated PR creation, open the comparison link from the job summary. Review and merge the diff before rebuilding. Revert an unwanted update in Git and release a corrected build. Neither the app nor the ordinary build downloads filter data.
+
+The project’s MIT license covers code. Preserve the attribution and CC BY-SA 3.0 terms of the separate EasyList dataset in distributions. See [upstream licensing](https://easylist.to/pages/licence.html).
+
 ## Mobile verification
 
 Run `Scripts/build-ios.sh` to generate `ZasMobile.xcodeproj`. Use the ZasMobile scheme in Xcode to run tests on an iOS simulator. Hosted tests compile the bundled Safari and share extension rules in WebKit. They check synthetic La Hora and El Comercio layouts and preserve unrelated content. It does not enable Safari or fetch live pages. For a manual check, install the app, enable the blocker, reload rules, then disable the blocker in Settings and verify the app updates on return.

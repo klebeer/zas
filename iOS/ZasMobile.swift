@@ -20,9 +20,12 @@ private struct ProtectionView: View {
     private let identifier = (Bundle.main.bundleIdentifier ?? "") + ".safari"
     private let mint = Color(red: 0.27, green: 1, blue: 0.79)
     private static let domains: [String] = {
-        guard let url = Bundle.main.url(forResource: "domains", withExtension: "txt"),
-              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
-        return text.split(whereSeparator: \.isNewline).map(String.init).filter { !$0.hasPrefix("#") }.sorted()
+        let names = ["domains", "easylist"].flatMap { resource -> [String] in
+            guard let url = Bundle.main.url(forResource: resource, withExtension: "txt"),
+                  let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+            return text.split(whereSeparator: \.isNewline).map(String.init).filter { !$0.hasPrefix("#") }
+        }
+        return Set(names).sorted()
     }()
 
     private func check() {
@@ -104,6 +107,7 @@ private struct ProtectionView: View {
                             Image(systemName: "chevron.right")
                         }.font(.headline).padding().background(.background, in: RoundedRectangle(cornerRadius: 16))
                     }
+                    Text("EasyList ad servers · The EasyList authors · CC BY-SA 3.0. Community rules cover third-party requests and subdomains.").font(.footnote).foregroundStyle(.secondary)
                     Label("Private by design", systemImage: "lock.fill").font(.headline)
                     Text("Safari applies the rules locally. ¡Zas! has no access to your browsing history and sends no telemetry. Your DNS settings stay unchanged.")
                     Label("Read with ¡Zas!", systemImage: "square.and.arrow.up").font(.headline)

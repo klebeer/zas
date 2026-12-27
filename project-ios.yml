@@ -5,8 +5,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.4.2"
-    CURRENT_PROJECT_VERSION: 11
+    MARKETING_VERSION: "0.5.0"
+    CURRENT_PROJECT_VERSION: 12
     TARGETED_DEVICE_FAMILY: "1,2"
     SUPPORTS_MACCATALYST: NO
     ZAS_MOBILE_ID: org.addblocker.mobile
@@ -20,6 +20,8 @@ targets:
       - path: dist/blockerList.json
         buildPhase: resources
       - path: .build/Mobile.xcassets
+        buildPhase: resources
+      - path: Rules/easylist.txt
         buildPhase: resources
       - path: Rules/domains.txt
         buildPhase: resources

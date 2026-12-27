@@ -10,9 +10,13 @@ The in-app reader opens a link when you use the system **Paste** button. It does
 
 Manual domains are stored in app preferences. An imported signed list is saved in the app's Application Support container. Exports are plaintext at the location you choose. Avoid cloud-synced folders if you want to keep them local. Hosts and its recovery copy can reveal blocked domains to other users of the Mac. The app does not maintain a log of visited pages, and its counts refer to configured rules.
 
+## Filter supply chain
+
+Only the update tool contacts GitHub. Its output is a versioned text file of domain names. Regular builds consume that file offline. The scheduled job proposes changes for review and has no Apple signing keys or release steps. An upstream list can still contain incorrect domains. The app does not execute upstream filters or give the updater access to browsing data.
+
 ## Optional Reeder Classic filter
 
-The beta uses a macOS system extension. macOS can present connection metadata from any app on ports 80 and 443. If the socket hostname is unavailable, the provider checks the source signature before looking up the host component of the WebKit URL. The provider drops an outbound connection only when its hostname matches the bundled list exactly and its source passes the Reeder Classic signing check. Missing attribution or hostname information permits the connection. The filter neither requests payload bytes nor logs connections. It does not edit hosts or change DNS. Disabling the filter removes its configuration. The extension may remain installed.
+The beta uses a macOS system extension. macOS can present connection metadata from any app on ports 80 and 443. If the socket hostname is unavailable, the provider checks the source signature before looking up the host component of the WebKit URL. The provider drops an outbound connection only when its source passes the Reeder Classic signing check and the hostname matches an exact local rule or an EasyList domain or subdomain. Missing attribution or hostname information permits the connection. The filter neither requests payload bytes nor logs connections. It does not edit hosts or change DNS. Disabling the filter removes its configuration. The extension may remain installed.
 
 ## Privilege boundary
 

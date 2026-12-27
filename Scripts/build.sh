@@ -31,10 +31,10 @@ for bundle in "$app" "$app/Contents/PlugIns/ZasSafari.appex"; do
 done
 test -f "$app/Contents/Resources/Zas.icns"
 test -f "$app/Contents/PlugIns/ZasSafari.appex/Contents/Resources/Zas.icns"
-for file in manifest.json rules.json hide.css elcomercio.css lahora.css icon{16,32,48,128}.png; do
+for file in easylist.txt manifest.json rules.json hide.css elcomercio.css lahora.css icon{16,32,48,128}.png; do
   cmp "dist/chrome/$file" "$app/Contents/Resources/ZasChrome/$file"
 done
-test "$(ls -A "$app/Contents/Resources/ZasChrome" | wc -l)" -eq 9
+test "$(ls -A "$app/Contents/Resources/ZasChrome" | wc -l)" -eq 10
 test -f "$app/Contents/Library/LaunchDaemons/org.addblocker.local.helper.plist"
 test -f "$app/Contents/PlugIns/ZasSafari.appex/Contents/Resources/blockerList.json"
 otool -L "$app/Contents/PlugIns/ZasSafari.appex/Contents/MacOS/ZasSafari" | grep 'AppKit.framework' >/dev/null

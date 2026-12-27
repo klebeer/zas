@@ -5,7 +5,7 @@
 
 On iPhone and iPad, [¡Zas! filters Safari](#iphone-and-ipad). On macOS, ¡Zas! runs in the menu bar. You can enable Safari filtering on its own, add local extensions to Chrome and Firefox, or block exact hostnames across your Mac for apps such as Reeder. You keep your existing DNS provider. The app has no accounts, telemetry, remote rule updates or HTTPS interception.
 
-**Experimental · macOS 26+ or iOS and iPadOS 18+.** The interface and documentation are in English. The source includes a small, hand-maintained starter list. Build locally with Xcode. This repository does not distribute notarized binaries.
+**Experimental · macOS 26+ or iOS and iPadOS 18+.** The interface and documentation are in English. The source includes a reviewed EasyList snapshot and local rules. Build locally with Xcode. This repository does not distribute notarized binaries.
 
 ## Choose your coverage
 
@@ -15,6 +15,12 @@ On iPhone and iPad, [¡Zas! filters Safari](#iphone-and-ipad). On macOS, ¡Zas! 
 | Chrome and Firefox (desktop) | Use Manifest V3 network rules and static CSS on HTTP and HTTPS pages | Manage protected browser pages or install without browser approval |
 | Reeder Classic (Mac beta) | Blocks listed connections attributed to Reeder Classic by macOS | Hide empty slots or block connections with missing app or hostname information |
 | System-wide (Mac) | Maps listed names to IPv4 and IPv6 sink addresses in the system hosts file | Remove ads embedded in feed text, hide empty frames or reliably cover apps with independent resolvers |
+
+### Filter updates
+
+Every Monday a GitHub workflow checks the [EasyList ad server file](https://github.com/easylist/easylist/blob/master/easylist/easylist_adservers.txt) for updates and prepares a review branch when the data changes. The browser extensions and iOS readers apply the community rules to third-party requests, including subdomains. The optional Reeder filter checks the same names for verified Reeder connections. Exact local rules and site-specific layouts remain separate. The system hosts file uses only the smaller local list and your changes.
+
+A reviewed update ships in the next build. Installed apps do not fetch lists, submit URLs or contact GitHub. See [the update workflow](docs/development.md#community-filter-updates).
 
 Browser rules ship with each build. The Mac allowlist and imported lists affect **only the system layer**. Disabling one layer leaves the others in place.
 
@@ -76,4 +82,4 @@ To stop system blocking, select **Disable**. To uninstall, choose **Privacy → 
 - [Contributing](CONTRIBUTING.md)
 - [MIT license](LICENSE)
 
-The project includes original code and a curated starter list. It does not bundle third-party filter subscriptions. The app icon was generated with OpenAI image generation.
+The project code is MIT licensed. The [community data](Rules/easylist.txt) and its converted ad-server rules are adapted from [The EasyList authors](https://easylist.to/) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The snapshot records the upstream revision, changes and attribution. The app icon was generated with OpenAI image generation.
