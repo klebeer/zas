@@ -30,7 +30,11 @@ final class ReederController: NSObject, ObservableObject, @preconcurrency OSSyst
     }
 
     private func fail(_ cause: Error) {
-        error = cause.localizedDescription
+        let detail = cause as NSError
+        let context = detail.domain == OSSystemExtensionErrorDomain
+            ? "macOS could not activate the Reeder extension. System-wide protection can stay off."
+            : "Could not configure the Reeder filter."
+        error = "\(context)\n\n\(detail.localizedDescription) (\(detail.domain) \(detail.code))"
         finish("Check filter settings")
     }
 

@@ -156,7 +156,7 @@ struct Tray: View {
         if service.status == .notRegistered && !list.isEmpty { try service.register() }
         guard service.status == .enabled else {
             if service.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
-            throw Problem("Approve the service in System Settings and try again.")
+            throw Problem("System-wide only · Approve the background service in System Settings.")
         }
         busy = true
         let link = NSXPCConnection(machServiceName: Service.label, options: .privileged)

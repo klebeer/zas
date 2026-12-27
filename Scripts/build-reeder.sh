@@ -40,4 +40,5 @@ for bundle in "$app" "$provider"; do
   test -s "$bundle/Contents/embedded.provisionprofile"
   codesign --verify --strict --deep -R="anchor apple generic and certificate leaf[subject.OU] = \"$DEVELOPMENT_TEAM\"" "$bundle"
 done
+swift Tests/ReederSigning.swift "$provider"
 echo "Signed Reeder build at $app"

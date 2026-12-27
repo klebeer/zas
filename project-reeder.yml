@@ -48,12 +48,14 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         NSSystemExtensionUsageDescription: "Filter known advertising hosts for Reeder Classic without reading page content."
         NetworkExtension:
-          NEMachServiceName: $(TeamIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)
+          NEMachServiceName: $(TeamIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER).filter.provider
           NEProviderClasses:
             com.apple.networkextension.filter-data: $(PRODUCT_MODULE_NAME).FilterDataProvider
     entitlements:
       path: .build/ReederFilter.entitlements
       properties:
         com.apple.security.app-sandbox: true
+        com.apple.security.application-groups:
+          - $(TeamIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER).filter
         com.apple.developer.networking.networkextension:
           - content-filter-provider
