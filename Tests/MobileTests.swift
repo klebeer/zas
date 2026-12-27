@@ -4,6 +4,28 @@ import SafariServices
 
 final class MobileTests: XCTestCase {
     @MainActor
+    func testSharedArticle() async throws {
+        let plugins = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
+        let reader = try XCTUnwrap(Bundle(url: plugins.appendingPathComponent("MobileReader.appex")))
+        let config = try await ReaderRules.configuration(bundle: reader)
+        XCTAssertFalse(config.websiteDataStore.isPersistent)
+        let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 402, height: 800), configuration: config)
+        let html = """
+        <style>.layout-rev--mid-square { min-height: 250px }</style>
+        <figcaption>Photo</figcaption><div class="layout-rev layout-rev--mid-square">
+        <ned-ad>Ad</ned-ad></div><strong>Author</strong><p>Article</p>
+        """
+        for host in ["www.elcomercio.com", "elcomercio.com", "other.example"] {
+            let delegate = PageLoad()
+            view.navigationDelegate = delegate
+            view.loadHTMLString(html, baseURL: URL(string: "https://\(host)/"))
+            await fulfillment(of: [delegate.ready], timeout: 10)
+            let result = try await view.evaluateJavaScript("Array.from(document.body.children, e => e.offsetHeight > 0)")
+            XCTAssertEqual(result as? [Bool], [true, host == "other.example", true, true])
+        }
+    }
+
+    @MainActor
     func testEmbeddedBlocker() async throws {
         let plugins = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
         let plugin = try XCTUnwrap(Bundle(url: plugins.appendingPathComponent("MobileBlocker.appex")))

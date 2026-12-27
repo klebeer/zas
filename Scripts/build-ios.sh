@@ -23,6 +23,9 @@ xcodebuild -quiet -project ZasMobile.xcodeproj -scheme ZasMobile -configuration 
   -derivedDataPath "$PWD/.build/mobile" ${options[@]+"${options[@]}"} build
 app=.build/mobile/Build/Products/Release-$sdk/ZasMobile.app
 plugin="$app/PlugIns/MobileBlocker.appex"
+reader="$app/PlugIns/MobileReader.appex"
+test -x "$reader/MobileReader"
+cmp dist/blockerList.json "$reader/blockerList.json"
 cmp dist/blockerList.json "$plugin/blockerList.json"
 cmp Rules/domains.txt "$app/domains.txt"
 test "$(plutil -extract CFBundleIdentifier raw "$plugin/Info.plist")" = "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist").safari"
@@ -30,5 +33,6 @@ test -x "$plugin/MobileBlocker"
 if [[ "$sdk" == iphoneos ]]; then
   codesign --verify --deep --strict "$app"
   test -s "$plugin/embedded.mobileprovision"
+  test -s "$reader/embedded.mobileprovision"
 fi
 echo "$app"

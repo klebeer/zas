@@ -4,6 +4,7 @@
 
 | Location | Responsibility |
 | --- | --- |
+| MobileReader | iOS share extension with a temporary filtered WebKit session |
 | iOS | SwiftUI app for iPhone and iPad, using the shared Safari handler |
 | App | SwiftUI dashboard, menu bar, browser setup, service registration and XPC client |
 | Core | Hostname validation, rule precedence, Ed25519 verification, managed hosts section and XPC interface |
@@ -36,7 +37,7 @@ The first command exercises the parser, signatures, temporary hosts files, brows
 
 ## Mobile verification
 
-Run `Scripts/build-ios.sh` to generate `ZasMobile.xcodeproj`. Use the ZasMobile scheme in Xcode to run tests on an iOS simulator. The hosted test compiles the embedded extension JSON in WebKit and checks a synthetic article on two origins. It does not enable Safari or fetch live pages. For a manual check, install the app, enable the blocker, reload rules, then disable the blocker in Settings and verify the app updates on return.
+Run `Scripts/build-ios.sh` to generate `ZasMobile.xcodeproj`. Use the ZasMobile scheme in Xcode to run tests on an iOS simulator. Hosted tests compile the bundled Safari and share extension rules in WebKit. They check synthetic La Hora and El Comercio layouts and preserve unrelated content. It does not enable Safari or fetch live pages. For a manual check, install the app, enable the blocker, reload rules, then disable the blocker in Settings and verify the app updates on return.
 
 ## Reeder Classic beta
 

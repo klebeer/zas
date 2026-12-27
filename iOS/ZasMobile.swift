@@ -91,8 +91,8 @@ private struct ProtectionView: View {
                     }
                     Label("Private by design", systemImage: "lock.fill").font(.headline)
                     Text("Safari applies the rules locally. ¡Zas! has no access to your browsing history and sends no telemetry. Your DNS settings stay unchanged.")
-                    Label("Safari only", systemImage: "safari").font(.headline)
-                    Text("Pages inside Reeder and other apps can still show ads. Open those links in Safari to use these rules.")
+                    Label("Read with ¡Zas!", systemImage: "square.and.arrow.up").font(.headline)
+                    Text("From X or Reeder, share the article link and choose Read with ¡Zas! under More. The page opens in a temporary session with local filters. The original app may still show ads.")
                 }.frame(maxWidth: 560).padding(20).frame(maxWidth: .infinity)
             }
             .background(Color(uiColor: .systemGroupedBackground))
