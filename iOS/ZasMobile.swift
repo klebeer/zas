@@ -14,6 +14,8 @@ private struct ProtectionView: View {
     @State private var enabled: Bool?
     @State private var busy = false
     @State private var message: String?
+    @State private var article: Article?
+    @State private var invalidLink = false
     @State private var search = ""
     private let identifier = (Bundle.main.bundleIdentifier ?? "") + ".safari"
     private let mint = Color(red: 0.27, green: 1, blue: 0.79)
@@ -77,6 +79,19 @@ private struct ProtectionView: View {
                     .padding(24).foregroundStyle(.white)
                     .background(LinearGradient(colors: [Color(red: 0.24, green: 0.1, blue: 0.55), Color(red: 0.08, green: 0.04, blue: 0.23)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 28))
                     if let message { Text(message).font(.callout).foregroundStyle(.secondary) }
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label("Open a filtered article", systemImage: "doc.text").font(.headline)
+                        Text("Copy the article link from X or Reeder, then paste it here to open it with local filters.").font(.callout)
+                        PasteButton(payloadType: URL.self) { urls in
+                            guard let url = urls.first, url.scheme?.lowercased() == "https",
+                                  url.host?.isEmpty == false, url.user == nil, url.password == nil else {
+                                invalidLink = true
+                                return
+                            }
+                            article = Article(url: url)
+                        }.labelStyle(.titleAndIcon)
+                    }.padding().frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.background, in: RoundedRectangle(cornerRadius: 16))
                     Text("On this device").font(.title2.bold())
                     NavigationLink {
                         List(Self.domains.filter { search.isEmpty || $0.localizedCaseInsensitiveContains(search) }, id: \.self) { Text($0) }
@@ -96,6 +111,12 @@ private struct ProtectionView: View {
                 }.frame(maxWidth: 560).padding(20).frame(maxWidth: .infinity)
             }
             .background(Color(uiColor: .systemGroupedBackground))
+            .sheet(item: $article) { item in
+                ArticleView(url: item.url) { article = nil }
+            }
+            .alert("Copy an HTTPS article link first.", isPresented: $invalidLink) {
+                Button("OK") {}
+            }
             .onAppear(perform: check)
             .onChange(of: phase) { _, value in if value == .active { check() } }
         }
@@ -109,4 +130,23 @@ private struct ActionStyle: ButtonStyle {
             .padding(14).frame(maxWidth: .infinity).background(color, in: Capsule())
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
+}
+
+private struct Article: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
+private struct ArticleView: UIViewControllerRepresentable {
+    let url: URL
+    let onDone: () -> Void
+
+    func makeUIViewController(context: Context) -> ReaderController {
+        let controller = ReaderController()
+        controller.articleURL = url
+        controller.onDone = onDone
+        return controller
+    }
+
+    func updateUIViewController(_ controller: ReaderController, context: Context) {}
 }

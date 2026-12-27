@@ -20,7 +20,9 @@ Browser rules ship with each build. The Mac allowlist and imported lists affect 
 
 ## iPhone and iPad
 
-The mobile app includes a native Safari content blocker, a searchable list of bundled domains and a Safari status check. It shares the Mac Safari rules. It does not install a VPN, DNS profile or Reeder filter. For articles opened inside X, Reeder or another app, share the **article URL** and select **Read with ¡Zas!** in the iOS share sheet. Check **More** if needed. This opens a separate, temporary web view with the same rules, even when Safari blocking is off. Choose **Done** to return. The original app controls its own web view. If it only shares the social post, open the article in Safari instead.
+The mobile app includes a native Safari content blocker, a searchable list of bundled domains and a Safari status check. It shares the Mac Safari rules. It does not install a VPN, DNS profile or Reeder filter. If an ad remains inside X or Reeder, copy the HTTPS **article URL** (a link to the social post opens the post). Open ¡Zas! and tap **Paste** under **Open a filtered article**. The app loads the link immediately in a temporary filtered session.
+
+Alternatively, share the **article URL** and select **Read with ¡Zas!** in the iOS share sheet. Check **More** if needed. This opens a separate, temporary web view with the same rules, even when Safari blocking is off. Choose **Done** to return. The original app controls its own web view. If it only shares the social post, open the article in Safari instead.
 
 Use Xcode with the iOS 26.2 SDK or later, Python 3 and XcodeGen. From the repository root, run `Scripts/build-ios.sh` to build for Simulator. For a physical device use `DEVELOPMENT_TEAM=YOURTEAMID Scripts/build-ios.sh --device`. This allows Xcode to request development profiles. Open `ZasMobile.xcodeproj`, select the ZasMobile scheme and choose your device. Set the same signing team for the mobile app, reader and blocker if prompted, then run.
 

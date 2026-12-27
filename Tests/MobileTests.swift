@@ -7,13 +7,16 @@ final class MobileTests: XCTestCase {
     func testSharedArticle() async throws {
         let plugins = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
         let reader = try XCTUnwrap(Bundle(url: plugins.appendingPathComponent("MobileReader.appex")))
+        let direct = try XCTUnwrap(Bundle.main.url(forResource: "blockerList", withExtension: "json"))
+        let shared = try XCTUnwrap(reader.url(forResource: "blockerList", withExtension: "json"))
+        XCTAssertEqual(try Data(contentsOf: direct), try Data(contentsOf: shared))
         let config = try await ReaderRules.configuration(bundle: reader)
         XCTAssertFalse(config.websiteDataStore.isPersistent)
         let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 402, height: 800), configuration: config)
         let html = """
-        <style>.layout-rev--mid-square { min-height: 250px }</style>
-        <figcaption>Photo</figcaption><div class="layout-rev layout-rev--mid-square">
-        <ned-ad>Ad</ned-ad></div><strong>Author</strong><p>Article</p>
+        <style>.layout-rev--square { min-height: 250px }</style>
+        <figcaption>Photo</figcaption><div class="layout-rev layout-rev--square d-md-none">
+        <ned-ad ad-name="ad-slot-single-content-mpu">Ad</ned-ad></div><strong>Author</strong><p>Article</p>
         """
         for host in ["www.elcomercio.com", "elcomercio.com", "other.example"] {
             let delegate = PageLoad()

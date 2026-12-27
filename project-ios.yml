@@ -5,8 +5,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.4.1"
-    CURRENT_PROJECT_VERSION: 10
+    MARKETING_VERSION: "0.4.2"
+    CURRENT_PROJECT_VERSION: 11
     TARGETED_DEVICE_FAMILY: "1,2"
     SUPPORTS_MACCATALYST: NO
     ZAS_MOBILE_ID: org.addblocker.mobile
@@ -16,6 +16,9 @@ targets:
     type: application
     sources:
       - iOS
+      - MobileReader
+      - path: dist/blockerList.json
+        buildPhase: resources
       - path: .build/Mobile.xcassets
         buildPhase: resources
       - path: Rules/domains.txt

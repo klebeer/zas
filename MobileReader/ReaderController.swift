@@ -3,6 +3,8 @@ import UniformTypeIdentifiers
 import WebKit
 
 final class ReaderController: UIViewController, WKNavigationDelegate {
+    var articleURL: URL?
+    var onDone: (() -> Void)?
     private let status = UILabel()
     private let progress = UIActivityIndicatorView(style: .medium)
     private var browser: WKWebView?
@@ -39,15 +41,26 @@ final class ReaderController: UIViewController, WKNavigationDelegate {
         let links = items.flatMap { $0.attachments ?? [] }.filter {
             $0.hasItemConformingToTypeIdentifier(UTType.url.identifier)
         }
-        guard links.count == 1, let provider = links.first else {
-            fail("Share one HTTPS article link.")
-            return
-        }
+        let direct = articleURL
+        let provider = links.count == 1 ? links.first : nil
         task = Task { [weak self] in
             do {
-                let value = try await provider.loadItem(forTypeIdentifier: UTType.url.identifier, options: nil)
-                guard let url = value as? URL, Self.allowed(url) else {
-                    self?.fail("Share an HTTPS article link.")
+                let url: URL
+                if let direct {
+                    url = direct
+                } else if let provider {
+                    let value = try await provider.loadItem(forTypeIdentifier: UTType.url.identifier, options: nil)
+                    guard let shared = value as? URL else {
+                        self?.fail("Share an HTTPS article link.")
+                        return
+                    }
+                    url = shared
+                } else {
+                    self?.fail("Share one HTTPS article link.")
+                    return
+                }
+                guard Self.allowed(url) else {
+                    self?.fail("Use an HTTPS article link.")
                     return
                 }
                 guard !Task.isCancelled else { return }
@@ -83,6 +96,7 @@ final class ReaderController: UIViewController, WKNavigationDelegate {
     @objc private func closeReader() {
         task?.cancel()
         browser?.stopLoading()
+        onDone?()
         extensionContext?.completeRequest(returningItems: nil)
     }
 

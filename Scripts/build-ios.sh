@@ -25,6 +25,7 @@ app=.build/mobile/Build/Products/Release-$sdk/ZasMobile.app
 plugin="$app/PlugIns/MobileBlocker.appex"
 reader="$app/PlugIns/MobileReader.appex"
 test -x "$reader/MobileReader"
+cmp dist/blockerList.json "$app/blockerList.json"
 cmp dist/blockerList.json "$reader/blockerList.json"
 cmp dist/blockerList.json "$plugin/blockerList.json"
 cmp Rules/domains.txt "$app/domains.txt"
