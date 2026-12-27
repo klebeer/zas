@@ -1,0 +1,10 @@
+ins.adsbygoogle
+.ad-banner
+.ad-container
+.advertisement
+.ad-slot
+.ad-wrapper
+.google-auto-placed
+[id^="div-gpt-ad-"]
+iframe[src*="doubleclick.net/"]
+[data-ad-slot]

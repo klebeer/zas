@@ -1,0 +1,112 @@
+name: Zas
+options:
+  deploymentTarget:
+    macOS: "26.0"
+settings:
+  base:
+    ZAS_BUNDLE_ID: org.addblocker.local
+    SWIFT_VERSION: "5.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: 6
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  AddBlockerHelper:
+    type: tool
+    platform: macOS
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(ZAS_BUNDLE_ID).helper
+      CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+      SWIFT_OBJC_BRIDGING_HEADER: Helper/Membership.h
+      SKIP_INSTALL: YES
+      LD_RUNPATH_SEARCH_PATHS: /usr/lib/swift
+    sources:
+      - Core
+      - Helper/main.swift
+      - Helper/Store.swift
+  ZasSafari:
+    type: app-extension
+    platform: macOS
+    sources:
+      - Safari/Handler.swift
+      - path: .build/Zas.icns
+        buildPhase: resources
+      - path: dist/blockerList.json
+        buildPhase: resources
+    settings:
+      # PlugInKit needs NSSharingService_Subsystem even when the handler only uses Foundation.
+      OTHER_LDFLAGS: "$(inherited) -Wl,-needed_framework,AppKit"
+      PRODUCT_BUNDLE_IDENTIFIER: $(ZAS_BUNDLE_ID).safari
+      SKIP_INSTALL: YES
+      ENABLE_APP_SANDBOX: YES
+    info:
+      path: .build/Safari.plist
+      properties:
+        CFBundleIconFile: Zas.icns
+        CFBundleDisplayName: "¡Zas! para Safari"
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.content-blocker
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).Handler
+    entitlements:
+      path: .build/Safari.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+  Zas:
+    type: application
+    platform: macOS
+    sources:
+      - App
+      - path: .build/Zas.icns
+        buildPhase: resources
+      - Core
+      - path: .build/ZasChrome
+        type: folder
+        buildPhase: resources
+      - path: Rules/domains.txt
+        buildPhase: resources
+      - path: Rules/public.txt
+        buildPhase: resources
+      - path: Helper/org.addblocker.local.helper.plist
+        buildPhase:
+          copyFiles:
+            destination: wrapper
+            subpath: Contents/Library/LaunchDaemons
+    dependencies:
+      - target: ZasSafari
+        embed: true
+      - target: AddBlockerHelper
+        codeSign: true
+        link: false
+        embed: true
+        copy:
+          destination: wrapper
+          subpath: Contents/MacOS
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(ZAS_BUNDLE_ID)
+      ENABLE_APP_SANDBOX: YES
+      INFOPLIST_KEY_CFBundleDisplayName: "¡Zas!"
+    info:
+      path: .build/Zas.plist
+      properties:
+        CFBundleIconFile: Zas.icns
+        CFBundleDisplayName: "¡Zas!"
+        LSUIElement: true
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+    entitlements:
+      path: .build/App.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-write: true
+        com.apple.security.temporary-exception.mach-lookup.global-name:
+          - org.addblocker.local.helper
+        com.apple.security.temporary-exception.files.absolute-path.read-only:
+          - /private/etc/hosts
+schemes:
+  Zas:
+    build:
+      targets:
+        Zas: all

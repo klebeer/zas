@@ -1,0 +1,67 @@
+<p align="center"><img src="Assets/Zas.png" width="116" alt="Mint shield with a lightning bolt shaped like a Z"></p>
+<h1 align="center">¡Zas!</h1>
+<p align="center">Local ad and tracker blocking for macOS, Safari, Chrome and Firefox.</p>
+<p align="center"><a href="LICENSE">MIT license</a> · <a href="SECURITY.md">Privacy and security</a> · <a href="docs/development.md">Development</a></p>
+
+¡Zas! is a SwiftUI menu bar app. You can enable Safari filtering on its own, add local extensions to Chrome and Firefox, or block exact hostnames across your Mac for apps such as Reeder. You keep your existing DNS provider. The app has no accounts, telemetry, remote rule updates or HTTPS interception.
+
+**Experimental · macOS 26 or later.** The interface is currently in Spanish. The source includes a small, hand-maintained starter list. Build locally with Xcode. This repository does not distribute notarized binaries.
+
+## Choose your coverage
+
+| Layer | What it does | What it cannot do |
+| --- | --- | --- |
+| Safari | Blocks selected requests and hides ad slots with a native content blocker | Read your browsing history or modify individual page scripts |
+| Chrome and Firefox | Use Manifest V3 network rules and static CSS on HTTP and HTTPS pages | Manage protected browser pages or install without browser approval |
+| Mac and Reeder | Maps listed names to IPv4 and IPv6 sink addresses in the system hosts file | Remove ads embedded in feed text, hide empty frames or reliably cover apps with independent resolvers |
+
+Browser rules ship with each build. The Mac allowlist and imported lists affect **only the system layer**. Disabling one layer leaves the others in place.
+
+## Build
+
+Install full Xcode 26 or later, select its command line tools, and install Python 3 and [XcodeGen](https://github.com/yonaskolb/XcodeGen). With Homebrew, run `brew install xcodegen`.
+
+```sh
+git clone https://github.com/klebeer/zas.git
+cd zas
+Scripts/test.sh
+Scripts/build.sh
+(cd dist && shasum -a 256 -c SHA256SUMS)
+```
+
+The default build is ad hoc. It supports local inspection, list export and the manual system workflow. Safari may require a signed build. To sign the app, Safari extension and helper with an Apple Development identity, use your own ten-character Apple Team ID.
+
+```sh
+DEVELOPMENT_TEAM=YOURTEAMID Scripts/build.sh
+open .build/xcode/Build/Products/Release
+```
+
+Copy **Zas.app** to Applications before registering the service. Keep one installed copy. If you plan to sign every local build, put just your Team ID in the ignored file `.signing.local`. Set `DEVELOPMENT_TEAM=""` to force an ad hoc build. Do not disable Gatekeeper.
+
+## Use the app
+
+Open **¡Zas!** from Applications or the shield in the menu bar. The **Resumen** tab reports the Mac and Safari states separately. Choose a single layer below, or select **Activar todo** to start the Mac, Safari and Chrome setup in order. The setup waits up to three minutes for each system or Safari approval. Cancel stops the remaining steps and leaves completed changes in place.
+
+- **Safari** — Choose **Safari → Ajustes** in the app, or open Safari Settings → Extensions. Enable **¡Zas! para Safari**, then reload any already open pages. Safari evaluates the rules itself. The message that the extension cannot read pages is expected.
+- **Chrome** — Click **Configurar**. With Developer mode enabled at `chrome://extensions`, drag the selected ZasChrome folder into that page. Alternatively, use **Load unpacked** and select `dist/chrome`. Keep the directory in place and reload the extension after a rebuild.
+- **Firefox 140+** — Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and select `dist/firefox/manifest.json`. This lasts until Firefox restarts. Permanent installation in standard Firefox requires Mozilla signing.
+- **Mac and Reeder** — Click **Activar** next to **Mac y Reeder**. Authorize the background service when macOS requests it. If prompted, return and retry. This changes name resolution for **all users**. Reopen apps that reuse cached connections.
+
+In **Reglas**, enter one exact ASCII hostname per line. **Bloquear además** adds domains and **Permitir siempre** takes precedence. Drafts are saved locally. Choose **Aplicar cambios** to update the Mac or **Exportar** to review the result. The displayed number measures installed rules, not visits.
+
+## Verify and remove
+
+Run `python3 Tests/safari_smoke.py` with Safari enabled. The test opens a temporary loopback page, checks that an ad disappears while the heading remains visible, and shuts down. It does not inspect your tabs. Other blockers may also hide the test element.
+
+If Safari cannot find the extension after switching builds, run `Scripts/repair-safari.command` with the signed app installed. It checks the installed signature and removes only this project's Xcode build copies from the plug-in registry. Check Safari Settings → Websites → Content Blockers for site exceptions.
+
+To stop system blocking, select **Desactivar**. To uninstall, choose **Privacidad → Retirar reglas y servicio** before deleting Zas.app. Disable each browser extension separately. Quitting the menu bar app leaves applied rules in place. For manual removal and recovery, see [the system guide](docs/development.md#manual-system-mode).
+
+## Project links
+
+- [Build internals, rule formats and tests](docs/development.md)
+- [Local data, permissions and recovery](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
+- [MIT license](LICENSE)
+
+The project includes original code and a curated starter list. It does not bundle third-party filter subscriptions. The app icon was generated with OpenAI image generation.

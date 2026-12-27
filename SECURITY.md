@@ -1,0 +1,27 @@
+# Privacy and security
+
+## Network and data flow
+
+¡Zas! evaluates local rules without an account, analytics SDK, cloud lookup service or background downloads. It does not install a root certificate, VPN or HTTPS proxy. The macOS app runs in App Sandbox without a network client entitlement. The privileged helper is outside the app sandbox.
+
+Safari evaluates a bundled JSON content blocker. Chrome and Firefox evaluate declarative network rules and static CSS. The web archives contain no JavaScript. CSS can hide page elements, so incorrect rules can hide useful content. Browser updates, DNS resolution and ordinary traffic from other applications remain outside this project's control. Some clients bypass hosts or use cached addresses.
+
+Manual domains are stored in app preferences. An imported signed list is saved in the app's Application Support container. Exports are plaintext at the location you choose. Avoid cloud-synced folders if you want to keep them local. Hosts and its recovery copy can reveal blocked domains to other users of the Mac. The app does not maintain a log of visited pages, and its counts refer to configured rules.
+
+## Privilege boundary
+
+- The signed app registers a launch daemon through Service Management. The XPC peers check their counterpart's bundle identifier and signing team. The helper checks that the caller belongs to the local administrator group.
+- The helper accepts domain text or an empty removal request. It cannot be directed to a caller-selected path or address. Manual operation requires administrator privileges.
+- Exact names are mapped to `0.0.0.0` and `::` in `/private/etc/hosts`. This is a filtering convenience, not a firewall. It does not protect against applications connecting directly to an address.
+- The writer checks ownership, file type, permissions, markers and a section digest. It uses a cooperative lock, rechecks the content and replaces the file by rename. Avoid concurrent edits. A writer that ignores locks can still race the final operation.
+- Code signing and optional Ed25519 list signatures have separate trust roots. Signed lists can still be stale or contain unwanted entries. Review your effective selection before applying it.
+
+## Recovery
+
+If the helper detects changed markers or an unexpected digest, it refuses the edit. Compare `/private/etc/hosts` with `/private/etc/.addblocker.previous` using a trusted local editor. The backup contains the previous state and may already include older blocking rules. Preserve unrelated changes and ask a system administrator to reconcile conflicts. Avoid replacing the entire file blindly.
+
+Use the in-app removal action or the [manual command](docs/development.md#manual-system-mode) before deleting the app. The backup stays available for recovery. Clear the manual editors, restore the bundled list and remove local exports and backups after reviewing them if you need to erase your selections.
+
+## Reporting a vulnerability
+
+Use the repository's **Security → Report a vulnerability** option if available. Otherwise open an issue asking for a private contact channel. Keep sensitive details out of public reports. Include the app version, macOS version, affected component and expected behavior. Never send signing keys, full browsing histories, hosts files or unredacted network captures.
