@@ -1,4 +1,4 @@
-import Cocoa
+import Foundation
 
 final class Handler: NSObject, NSExtensionRequestHandling {
     func beginRequest(with context: NSExtensionContext) {

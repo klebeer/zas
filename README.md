@@ -1,24 +1,32 @@
 <p align="center"><img src="Assets/Zas.png" width="116" alt="Mint shield with a lightning bolt shaped like a Z"></p>
 <h1 align="center">¡Zas!</h1>
-<p align="center">Local ad and tracker blocking for macOS, Safari, Chrome and Firefox.</p>
+<p align="center">Local ad and tracker blocking for macOS, iPhone and iPad.</p>
 <p align="center"><a href="LICENSE">MIT license</a> · <a href="SECURITY.md">Privacy and security</a> · <a href="docs/development.md">Development</a></p>
 
-¡Zas! is a SwiftUI menu bar app. You can enable Safari filtering on its own, add local extensions to Chrome and Firefox, or block exact hostnames across your Mac for apps such as Reeder. You keep your existing DNS provider. The app has no accounts, telemetry, remote rule updates or HTTPS interception.
+On iPhone and iPad, [¡Zas! filters Safari](#iphone-and-ipad). On macOS, ¡Zas! runs in the menu bar. You can enable Safari filtering on its own, add local extensions to Chrome and Firefox, or block exact hostnames across your Mac for apps such as Reeder. You keep your existing DNS provider. The app has no accounts, telemetry, remote rule updates or HTTPS interception.
 
-**Experimental · macOS 26 or later.** The interface and documentation are in English. The source includes a small, hand-maintained starter list. Build locally with Xcode. This repository does not distribute notarized binaries.
+**Experimental · macOS 26+ or iOS and iPadOS 18+.** The interface and documentation are in English. The source includes a small, hand-maintained starter list. Build locally with Xcode. This repository does not distribute notarized binaries.
 
 ## Choose your coverage
 
 | Layer | What it does | What it cannot do |
 | --- | --- | --- |
-| Safari | Blocks selected requests and hides ad slots with a native content blocker | Read your browsing history or modify individual page scripts |
-| Chrome and Firefox | Use Manifest V3 network rules and static CSS on HTTP and HTTPS pages | Manage protected browser pages or install without browser approval |
-| Reeder Classic (optional beta) | Blocks listed connections attributed to Reeder Classic by macOS | Hide empty slots or block connections with missing app or hostname information |
-| System-wide | Maps listed names to IPv4 and IPv6 sink addresses in the system hosts file | Remove ads embedded in feed text, hide empty frames or reliably cover apps with independent resolvers |
+| Safari (Mac, iPhone and iPad) | Blocks selected requests and hides ad slots with a native content blocker | Read your browsing history or modify individual page scripts |
+| Chrome and Firefox (desktop) | Use Manifest V3 network rules and static CSS on HTTP and HTTPS pages | Manage protected browser pages or install without browser approval |
+| Reeder Classic (Mac beta) | Blocks listed connections attributed to Reeder Classic by macOS | Hide empty slots or block connections with missing app or hostname information |
+| System-wide (Mac) | Maps listed names to IPv4 and IPv6 sink addresses in the system hosts file | Remove ads embedded in feed text, hide empty frames or reliably cover apps with independent resolvers |
 
 Browser rules ship with each build. The Mac allowlist and imported lists affect **only the system layer**. Disabling one layer leaves the others in place.
 
-## Build
+## iPhone and iPad
+
+The mobile app includes a native Safari content blocker, a searchable list of bundled domains and a Safari status check. It shares the Mac Safari rules. It does not install a VPN, DNS profile or Reeder filter. Open links from other apps in Safari to use the rules.
+
+Use Xcode with the iOS 26.2 SDK or later, Python 3 and XcodeGen. From the repository root, run `Scripts/build-ios.sh` to build for Simulator. For a physical device use `DEVELOPMENT_TEAM=YOURTEAMID Scripts/build-ios.sh --device`. This allows Xcode to request development profiles. Open `ZasMobile.xcodeproj`, select the ZasMobile scheme and choose your device. Set the same signing team for the mobile app and blocker if prompted, then run.
+
+In ¡Zas! tap **Open Safari settings** on iOS or iPadOS 26.2 and later. Alternatively, go to **Settings → Apps → Safari → Extensions** and enable **¡Zas! for Safari**. Return to the app to verify the status. Use **Reload rules** and refresh open tabs after an update. Turn off the extension in Safari settings to disable blocking.
+
+## Mac build
 
 Install full Xcode 26 or later, select its command line tools, and install Python 3 and [XcodeGen](https://github.com/yonaskolb/XcodeGen). With Homebrew, run `brew install xcodegen`.
 
@@ -39,7 +47,7 @@ open .build/xcode/Build/Products/Release
 
 Copy **Zas.app** to Applications before registering the service. Keep one installed copy. If you plan to sign every local build, put just your Team ID in the ignored file `.signing.local`. Set `DEVELOPMENT_TEAM=""` to force an ad hoc build. Do not disable Gatekeeper.
 
-## Use the app
+## Use the Mac app
 
 Open **¡Zas!** from Applications or the shield in the menu bar. The **Overview** tab reports the Mac and Safari states separately. Choose **Set up browsers** to enable Safari and then open Chrome setup. The app waits up to three minutes for Safari approval. Cancel stops the remaining steps. System-wide protection and the optional Reeder filter stay off until you enable them separately.
 

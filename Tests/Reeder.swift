@@ -16,6 +16,12 @@ import Security
             precondition(!policy.blocks(outbound: true, hostname: name) { fatalError("Unexpected identity check") })
         }
         precondition(!policy.blocks(outbound: false, hostname: target) { fatalError("Inbound identity check") })
+        for ad in [target, "googleads.g.doubleclick.net", "pagead2.googlesyndication.com"] {
+            precondition(policy.blocks(outbound: true, hostname: nil, webKitHost: { ad }) { true })
+            precondition(!policy.blocks(outbound: true, hostname: "www.bbc.com", webKitHost: { ad }) { true })
+        }
+        precondition(!policy.blocks(outbound: true, hostname: nil, webKitHost: { nil }) { true })
+        precondition(!policy.blocks(outbound: true, hostname: nil, webKitHost: { fatalError("Unrelated URL") }) { false })
         guard let requirement = ReederIdentity.requirement else { fatalError("Invalid code signing requirement") }
         var own: SecCode?
         precondition(SecCodeCopySelf([], &own) == errSecSuccess)

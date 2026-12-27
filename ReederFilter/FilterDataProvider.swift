@@ -10,16 +10,17 @@ final class FilterDataProvider: NEFilterDataProvider {
     }()
 
     override func startFilter(completionHandler: @escaping (Error?) -> Void) {
-        guard ReederIdentity.requirement != nil, !policy.domains.isEmpty, policy.domains.count <= 500 else {
+        guard ReederIdentity.requirement != nil, !policy.domains.isEmpty else {
             completionHandler(Problem("The bundled Reeder policy could not be loaded."))
             return
         }
-        // Only ask for candidate HTTP(S) flows. The kernel's domain match
-        // may include subdomains, so check exact names again before dropping.
-        let rules = policy.domains.sorted().flatMap { name in
-            [80, 443].map { port in
-                let destination = NWEndpoint.hostPort(host: NWEndpoint.Host(name), port: NWEndpoint.Port(rawValue: UInt16(port))!)
-                let network = NENetworkRule(destinationHostEndpoint: destination, protocol: .any)
+        // WebKit may provide the host only after the kernel evaluates its rules.
+        // Restrict candidates to web ports and decide using exact names below.
+        let addresses: [Network.NWEndpoint.Host] = [.ipv4(.any), .ipv6(.any)]
+        let rules = addresses.flatMap { host in
+            [Network.NWEndpoint.Port.http, .https].map { port in
+                let endpoint = Network.NWEndpoint.hostPort(host: host, port: port)
+                let network = NENetworkRule(destinationNetworkEndpoint: endpoint, prefix: 0, protocol: .any)
                 return NEFilterRule(networkRule: network, action: .filterData)
             }
         }
@@ -28,8 +29,10 @@ final class FilterDataProvider: NEFilterDataProvider {
 
     override func handleNewFlow(_ flow: NEFilterFlow) -> NEFilterNewFlowVerdict {
         guard let socket = flow as? NEFilterSocketFlow else { return .allow() }
-        let blocked = policy.blocks(outbound: socket.direction == .outbound, hostname: socket.remoteHostname) {
-            ReederIdentity.matches(token: socket.sourceAppAuditToken)
+        let blocked = policy.blocks(outbound: socket.direction == .outbound,
+                                    hostname: socket.remoteHostname,
+                                    webKitHost: { socket.url?.host }) {
+            ReederIdentity.matches(token: socket.sourceAppAuditToken ?? socket.sourceProcessAuditToken)
         }
         return blocked ? .drop() : .allow()
     }

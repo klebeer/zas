@@ -1,4 +1,4 @@
-name: macOS
+name: Apple platforms
 on: [push, pull_request]
 permissions:
   contents: read
@@ -14,3 +14,4 @@ jobs:
       - run: Scripts/build.sh
       - run: cd dist && shasum -a 256 -c SHA256SUMS
       - run: Scripts/build-reeder.sh --check
+      - run: Scripts/build-ios.sh

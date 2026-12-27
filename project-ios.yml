@@ -1,0 +1,80 @@
+name: ZasMobile
+options:
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.4.0"
+    CURRENT_PROJECT_VERSION: 9
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: NO
+    ZAS_MOBILE_ID: org.addblocker.mobile
+targets:
+  ZasMobile:
+    platform: iOS
+    type: application
+    sources:
+      - iOS
+      - path: .build/Mobile.xcassets
+        buildPhase: resources
+      - path: Rules/domains.txt
+        buildPhase: resources
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(ZAS_MOBILE_ID)
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: .build/Mobile.plist
+      properties:
+        CFBundleDisplayName: "¡Zas!"
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+          - UIInterfaceOrientationPortraitUpsideDown
+    dependencies:
+      - target: MobileBlocker
+        embed: true
+  MobileBlocker:
+    platform: iOS
+    type: app-extension
+    sources:
+      - Safari/Handler.swift
+      - path: dist/blockerList.json
+        buildPhase: resources
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(ZAS_MOBILE_ID).safari
+      APPLICATION_EXTENSION_API_ONLY: YES
+      SKIP_INSTALL: YES
+    info:
+      path: .build/MobileBlocker.plist
+      properties:
+        CFBundleDisplayName: "¡Zas! for Safari"
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.content-blocker
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).Handler
+  MobileTests:
+    platform: iOS
+    type: bundle.unit-test
+    sources:
+      - Tests/MobileTests.swift
+    dependencies:
+      - target: ZasMobile
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(ZAS_MOBILE_ID).tests
+      GENERATE_INFOPLIST_FILE: YES
+schemes:
+  ZasMobile:
+    build:
+      targets:
+        ZasMobile: all
+    test:
+      targets:
+        - MobileTests

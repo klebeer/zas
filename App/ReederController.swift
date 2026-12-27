@@ -46,7 +46,7 @@ final class ReederController: NSObject, ObservableObject, @preconcurrency OSSyst
                 try await load()
                 if promptOnLaunch {
                     promptOnLaunch = false
-                    confirm = !configured
+                    confirm = true
                 }
                 finish(configured ? "Enabled · Coverage depends on WebKit" : "Off · Reeder Classic only")
             } catch { fail(error) }

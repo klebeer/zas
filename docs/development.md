@@ -4,6 +4,7 @@
 
 | Location | Responsibility |
 | --- | --- |
+| iOS | SwiftUI app for iPhone and iPad, using the shared Safari handler |
 | App | SwiftUI dashboard, menu bar, browser setup, service registration and XPC client |
 | Core | Hostname validation, rule precedence, Ed25519 verification, managed hosts section and XPC interface |
 | Helper | Administrator checks, atomic file replacement and CLI entry point |
@@ -32,6 +33,10 @@ python3 Tests/safari_smoke.py
 ```
 
 The first command exercises the parser, signatures, temporary hosts files, browser archives and WebKit compilation. The second needs a graphical Mac session and also checks rendered layouts for El Comercio and La Hora. The last command requires the installed extension. The default tests never change system DNS or hosts. CI builds ad hoc and checks archive hashes on macOS.
+
+## Mobile verification
+
+Run `Scripts/build-ios.sh` to generate `ZasMobile.xcodeproj`. Use the ZasMobile scheme in Xcode to run tests on an iOS simulator. The hosted test compiles the embedded extension JSON in WebKit and checks a synthetic article on two origins. It does not enable Safari or fetch live pages. For a manual check, install the app, enable the blocker, reload rules, then disable the blocker in Settings and verify the app updates on return.
 
 ## Reeder Classic beta
 

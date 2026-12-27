@@ -4,12 +4,19 @@ import Security
 struct ReederPolicy {
     let domains: Set<String>
 
-    // Evaluate the caller's identity only for exact candidate hostnames.
-    func blocks(outbound: Bool, hostname: String?, isReeder: () -> Bool) -> Bool {
-        guard outbound, let hostname, !hostname.isEmpty, hostname.utf8.count <= 254 else { return false }
+    private func listed(_ hostname: String) -> Bool {
+        guard !hostname.isEmpty, hostname.utf8.count <= 254 else { return false }
         let name = hostname.hasSuffix(".") ? String(hostname.dropLast()) : hostname
-        guard domains.contains(name.lowercased()) else { return false }
-        return isReeder()
+        return domains.contains(name.lowercased())
+    }
+
+    func blocks(outbound: Bool, hostname: String?, webKitHost: (() -> String?)? = nil,
+                isReeder: () -> Bool) -> Bool {
+        guard outbound else { return false }
+        if let hostname, !hostname.isEmpty { return listed(hostname) && isReeder() }
+        // Never consult WebKit URL metadata for an unverified source.
+        guard let webKitHost, isReeder(), let fallback = webKitHost() else { return false }
+        return listed(fallback)
     }
 }
 

@@ -4,13 +4,13 @@
 
 ¡Zas! evaluates local rules without an account, analytics SDK, cloud lookup service or background downloads. It does not install a root certificate, VPN or HTTPS proxy. The macOS app runs in App Sandbox without a network client entitlement. The privileged helper is outside the app sandbox.
 
-Safari evaluates a bundled JSON content blocker. Chrome and Firefox evaluate declarative network rules and static CSS. The web archives contain no JavaScript. CSS can hide page elements, so incorrect rules can hide useful content. Browser updates, DNS resolution and ordinary traffic from other applications remain outside this project's control. Some clients bypass hosts or use cached addresses.
+On Mac, iPhone and iPad, Safari evaluates a bundled JSON content blocker. The mobile app checks Safari’s enabled state and can request a rule reload. It includes no privileged helper or network extension. Chrome and Firefox evaluate declarative network rules and static CSS. The web archives contain no JavaScript. CSS can hide page elements, so incorrect rules can hide useful content. Browser updates, DNS resolution and ordinary traffic from other applications remain outside this project's control. Some clients bypass hosts or use cached addresses.
 
 Manual domains are stored in app preferences. An imported signed list is saved in the app's Application Support container. Exports are plaintext at the location you choose. Avoid cloud-synced folders if you want to keep them local. Hosts and its recovery copy can reveal blocked domains to other users of the Mac. The app does not maintain a log of visited pages, and its counts refer to configured rules.
 
 ## Optional Reeder Classic filter
 
-The beta uses a macOS system extension. macOS can present connection metadata from multiple apps for candidate destinations on ports 80 and 443. The provider drops an outbound connection only when its hostname matches the bundled list exactly and its source passes the Reeder Classic signing check. Missing attribution or hostname information permits the connection. The filter neither requests payload bytes nor logs connections. It does not edit hosts or change DNS. Disabling the filter removes its configuration. The extension may remain installed.
+The beta uses a macOS system extension. macOS can present connection metadata from any app on ports 80 and 443. If the socket hostname is unavailable, the provider checks the source signature before looking up the host component of the WebKit URL. The provider drops an outbound connection only when its hostname matches the bundled list exactly and its source passes the Reeder Classic signing check. Missing attribution or hostname information permits the connection. The filter neither requests payload bytes nor logs connections. It does not edit hosts or change DNS. Disabling the filter removes its configuration. The extension may remain installed.
 
 ## Privilege boundary
 

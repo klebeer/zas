@@ -91,11 +91,11 @@ struct Dashboard: View {
                 .onAppear {
                     reeder.refresh()
                 }
-                .alert("Enable the Reeder network filter?", isPresented: $reeder.confirm) {
+                .alert(reeder.configured ? "Update the Reeder filter?" : "Enable the Reeder network filter?", isPresented: $reeder.confirm) {
                     Button("Continue") { reeder.enable() }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("macOS installs a system extension. Only known ad and tracker hosts attributed to Reeder Classic are blocked. No hosts edits, DNS changes or page inspection.")
+                    Text("macOS provides connection metadata for web ports across apps. Only listed hosts attributed to Reeder Classic are blocked. No traffic logs, page inspection or DNS changes.")
                 }
                 .alert("Reeder filter", isPresented: Binding(get: { reeder.error != nil }, set: { if !$0 { reeder.error = nil } })) {
                     Button("OK") { reeder.error = nil }

@@ -40,7 +40,7 @@ write(out / "blockerList.json", safari)
 for browser in ["chrome","firefox"]:
     folder = out / browser
     folder.mkdir(exist_ok=True)
-    manifest = dict(manifest_version=3, name="¡Zas!", version="0.3.1",
+    manifest = dict(manifest_version=3, name="¡Zas!", version="0.4.0",
                     description="Block ads and trackers locally. No telemetry.",
                     permissions=["declarativeNetRequest"],
                     declarative_net_request={"rule_resources":[{"id":"local","enabled":True,"path":"rules.json"}]},
