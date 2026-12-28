@@ -35,6 +35,8 @@ struct Tray: View {
     @Published var active = false
     @Published var notice = ""
     @Published var busy = false
+    @Published var showChrome = false
+    @Published var chromeFolder: URL?
     @Published var showManual = false
     @Published var base = ""
     @Published var source = "Built-in"
@@ -104,7 +106,9 @@ struct Tray: View {
     init() {
         load()
         refresh()
-        if CommandLine.arguments.contains("--setup-browsers") {
+        if CommandLine.arguments.contains("--setup-chrome") {
+            openChrome()
+        } else if CommandLine.arguments.contains("--setup-browsers") {
             prepareBrowsers()
         }
     }

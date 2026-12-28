@@ -16,20 +16,37 @@ extension Panel {
     }
 
     func openChrome() {
-        let workspace = NSWorkspace.shared
-        guard let chrome = workspace.urlForApplication(withBundleIdentifier: "com.google.Chrome"),
-              let folder = Bundle.main.url(forResource: "ZasChrome", withExtension: nil),
-              let settings = URL(string: "chrome://extensions/") else {
-            notice = "Chrome or the bundled extension could not be found."
+        guard NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.google.Chrome") != nil else {
+            notice = "Google Chrome is not installed."
             return
         }
-        // Leave the signed folder in place so unpacked installs keep a stable path.
-        workspace.open([settings], withApplicationAt: chrome, configuration: .init()) { _, error in
+        guard let source = Bundle.main.url(forResource: "ZasChrome", withExtension: nil) else {
+            notice = "The Chrome extension is missing. Reinstall ¡Zas!."
+            return
+        }
+        do {
+            chromeFolder = try ChromePackage.prepare(source: source, support: .applicationSupportDirectory)
+            notice = ""
+            showChrome = true
+        } catch {
+            notice = "Could not prepare the Chrome extension. " + error.localizedDescription
+        }
+    }
+
+    func copyAndLaunchChrome() {
+        // Chrome internal pages cannot be opened through Launch Services.
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        guard pasteboard.setString("chrome://extensions", forType: .string),
+              let chrome = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.google.Chrome") else {
+            notice = "Enter chrome://extensions in a new Chrome tab."
+            return
+        }
+        let options = NSWorkspace.OpenConfiguration()
+        options.promptsUserIfNeeded = false
+        NSWorkspace.shared.openApplication(at: chrome, configuration: options) { _, error in
             DispatchQueue.main.async {
-                self.notice = error == nil
-                    ? "Chrome · Enable Developer mode and drag ZasChrome onto the Extensions page."
-                    : "Open chrome://extensions, enable Developer mode and drag the selected folder onto the page."
-                NSWorkspace.shared.activateFileViewerSelecting([folder])
+                if error != nil { self.notice = "Open Chrome and paste the copied address in a new tab." }
             }
         }
     }

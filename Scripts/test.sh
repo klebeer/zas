@@ -15,3 +15,5 @@ if [[ "${TEST_RENDERING:-0}" == 1 ]]; then
 fi
 swiftc -module-cache-path .build/cache -parse-as-library Core/Rules.swift ReederFilter/Policy.swift Tests/Reeder.swift -o .build/reeder-tests
 .build/reeder-tests
+swiftc -module-cache-path .build/cache -parse-as-library App/ChromePackage.swift Tests/ChromeSetup.swift -o .build/chrome-tests
+.build/chrome-tests

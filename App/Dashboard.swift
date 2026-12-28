@@ -234,6 +234,37 @@ struct Dashboard: View {
             } message: {
                 Text("This removes the system rules and service. Safari and Chrome extensions will stay installed.")
             }
+            .sheet(isPresented: $model.showChrome) {
+                VStack(alignment: .leading, spacing: 16) {
+                    Label("Set up Chrome", systemImage: "puzzlepiece.extension")
+                        .font(.title2.bold())
+                    Text("1. Open a new tab in Chrome, paste this address and press Return.")
+                    HStack {
+                        Text("chrome://extensions").font(.body.monospaced()).textSelection(.enabled)
+                        Spacer()
+                        Button("Copy address and open Chrome") { model.copyAndLaunchChrome() }
+                            .buttonStyle(.borderedProminent)
+                    }
+                    Divider()
+                    Text("2. Turn on Developer mode. Drag the folder below onto the Extensions page, or select it using Load unpacked.")
+                    if let folder = model.chromeFolder {
+                        HStack {
+                            Label("ZasChrome", systemImage: "folder.fill")
+                                .padding(10).background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+                                .draggable(folder)
+                            Spacer()
+                            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
+                        }
+                    }
+                    Text("Already loaded from this folder? Click Reload on the ¡Zas! extension.")
+                        .foregroundStyle(.secondary)
+                    if !model.notice.isEmpty { Text(model.notice).foregroundStyle(.secondary) }
+                    HStack {
+                        Spacer()
+                        Button("Done") { model.showChrome = false }.keyboardShortcut(.cancelAction)
+                    }
+                }.padding(24).frame(width: 490)
+            }
             .sheet(isPresented: $model.showManual) {
                 VStack(alignment: .leading, spacing: 16) {
                     Text("Manual setup").font(.title2.bold())

@@ -9,10 +9,11 @@ codesign --verify --deep --strict -R='anchor apple generic and identifier "org.a
 codesign --verify --strict -R="anchor apple generic and identifier \"$identifier\"" "$installed"
 entries=$(pluginkit -m -A -D -v -i "$identifier")
 changed=0
-for products in "$PWD"/.build/{xcode,reeder}/Build/Products/{Debug,Release}; do
+for products in "$PWD"/.build/{xcode,reeder}/Build/Products/{Debug,Release} \
+  "$PWD"/.build/{xcode,reeder}/Build/Intermediates.noindex/ArchiveIntermediates/Zas/InstallationBuildProductsLocation/Applications; do
   for relative in AddBlocker.app/Contents/PlugIns/LocalSafari.appex Zas.app/Contents/PlugIns/ZasSafari.appex; do
     candidate="$products/$relative"
-    if [[ -d "$candidate" && ! "$candidate" -ef "$installed" ]] && grep -Fq "$candidate" <<<"$entries"; then
+    if [[ ! "$candidate" -ef "$installed" ]] && grep -Fq "$candidate" <<<"$entries"; then
       pluginkit -r "$candidate"
       changed=1
     fi
