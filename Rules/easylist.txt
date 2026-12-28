@@ -1,8 +1,8 @@
 # EasyList ad server subset by The EasyList authors (https://easylist.to/)
 # CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
 # Adapted by ¡Zas! to sorted, unique domains from unconditional ||domain^ rules only.
-# Source https://github.com/easylist/easylist/blob/d8112846d960e14a43cddf7bc63e03eb8a15d8c4/easylist/easylist_adservers.txt
-# Original SHA-256 e5a95f389500953bea23a4361314eb9b8771d7aa5ca9f94ce83b94058af39cb8
+# Source https://github.com/easylist/easylist/blob/6df9be32933e58181b01c17d60093dc592ad76b0/easylist/easylist_adservers.txt
+# Original SHA-256 89a9bf27098def37951e1c12635ac31d9b732fadccca92773bf45c5e8400078d
 000491b06a.com
 0017c6c37c.com
 0019x.com
@@ -968,6 +968,7 @@
 700be1edfc.com
 700d5deaa5.com
 7051f9a17e.com
+70867ce841.com
 70ad2eae1e.com
 70c3a9b44e.com
 70eb07b991.com
@@ -2866,6 +2867,7 @@ alhkanbodrbve.online
 alhlqkqmgqqgh.online
 alhrghtkvtwvz.online
 aliasfoot.com
+alibimissis.com
 alibirasppoliteness.com
 alibisboast.com
 alicheldackers.com
@@ -3062,6 +3064,7 @@ ambres.xyz
 ambroty.xyz
 ambryalluded.com
 ambulancetweakliberty.com
+amcgtkbforien.website
 amcraoizaqijs.site
 amdcrooc.in
 amebanlukas.cfd
@@ -4937,6 +4940,7 @@ beaversculicid.cyou
 beavertron.com
 beavgngapuihb.website
 beayhhznsppzc.website
+bebackearlesszetetic.cyou
 beblearnovelet.rest
 beblearsiccar.com
 bebleedchuffs.cfd
@@ -6234,6 +6238,7 @@ bqlmweiecxpxr.online
 bqmiphtwrmcya.space
 bqmlltvbpkheu.online
 bqmshxayvjnur.site
+bqnl552yx9ik4pnb.cfd
 bqnycimizqnnd.website
 bqohmtzgtwyvi.space
 bqptdcceaoeam.online
@@ -8091,6 +8096,7 @@ chzowqzedjocl.space
 chzukqyxheldq.website
 ci6e45w3ufnmuhjyxigh.cfd
 ciaurrmnunfps.online
+cibkbvdkikmpm.website
 cibolweaners.qpon
 ciboneysoiledclonk.cyou
 ciboriababasu.cfd
@@ -11532,6 +11538,7 @@ doubleclick.com
 doublemax.net
 doublepimp.com
 doublepimpssl.com
+doubletennage.com
 doubleview.online
 doublyracism.com
 doubtcigardug.com
@@ -15615,6 +15622,7 @@ foyaiteedicts.qpon
 foyerspolaxis.rest
 foygxqssabtjs.website
 foymduhsapxqx.space
+foyqxcjprewfh.online
 fozekikikiminu.com
 fozrududhirsf.site
 foztcbbfdnnla.space
@@ -19892,6 +19900,7 @@ iagrus.com
 iagvzqhmdeggc.site
 iahbpmtfpjedk.site
 iahivizxhvblx.online
+iahmssgxsbwbk.website
 iahnnpirzmphe.space
 iairgbktqocot.site
 iajekzqrmxhwv.space
@@ -21445,6 +21454,7 @@ ja2n2u30a6rgyd.com
 jaattafibqjst.website
 jaavnacsdw.com
 jabamluepvebg.space
+jabaznhkal.in
 jabgbmoddpmjp.site
 jacaminfley.com
 jacamitympana.qpon
@@ -24938,6 +24948,7 @@ lipbmatk.in
 lipemiaaliptae.com
 lipicpioneer.cfd
 liplesssaligot.com
+lippersfjords.com
 lipstickeducate.com
 lipurialibant.rest
 liqddkrgoykak.site
@@ -27825,6 +27836,7 @@ mxfqemzyjkwz.com
 mxfuwvrxudpkr.website
 mxgeppnjtbyig.site
 mxgjuoycnxfgn.website
+mxgqlqua.com
 mxhmutemeuuxt.online
 mxhybnnilsini.site
 mxirylhzpkbtw.space
@@ -29860,6 +29872,7 @@ ofeiaibnwirml.online
 offaloverapt.com
 offbeat-channel.pro
 offenceperiod.com
+offencesprack.com
 offendedhush.com
 offensivefountainrabbit.com
 offerdanced.com
@@ -37217,6 +37230,7 @@ salutetutortwiddling.com
 salvageapplet.com
 salweysends.qpon
 samage-bility.icu
+samaniheypen.com
 sambaldrawlsakron.cyou
 sambalrambler.com
 sambharmessman.com
@@ -41414,6 +41428,7 @@ tknbcxkeydeqa.space
 tknc6hfwkuyv1mx1c3oupm.rest
 tknjwonueowwc.online
 tknnawozqehad.online
+tkonunoxrnt.in
 tkoozmsagpi.in
 tkouaelagdzhx.space
 tkozastlrlxde.space
@@ -50073,6 +50088,7 @@ zsxkoqtehtagu.online
 zsxlvqcwdpmto.online
 zsyoqmtpsguex.website
 zt695womljuvuzthzn5qtbqvu3gt.cfd
+ztb68588z383vi99n8w3x5cjtfrn3w.rest
 ztbgtublbhlyc.website
 ztbuhwcovpgus.space
 ztcpeelqlprfbowg1ii1rmb68wefry.cfd
